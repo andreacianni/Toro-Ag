@@ -1,7 +1,7 @@
 # TORO AG — Documenti multilingua e lingue aggiuntive
 
 Versione: 1.0  
-Stato: APPROVATO — implementazione non avviata  
+Stato: APPROVATO — STEP 04A e 04B PASS in isolamento; collaudo WordPress non eseguito\
 Regia: ChatGPT  
 Esecutore: Pi  
 Validazione: Product Owner
@@ -100,7 +100,7 @@ Non implementare il precedente catalogo ipotetico di circa 66 lingue.
 - Creare esclusivamente i termini mancanti attraverso le API WordPress.
 - Preservare termini, ID, slug, nomi, assegnazioni e collegamenti WPML esistenti.
 - Nessuna rinomina o fusione automatica.
-- Nessuna nuova UI amministrativa.
+- Nessuna nuova UI amministrativa permanente. Eccezione operativa: interfaccia temporanea di importazione dello STEP 04B, da rimuovere dopo verifica.
 - Nessun nuovo campo backend.
 - Nessuna attivazione di nuove lingue di navigazione WPML.
 - Nessuna modifica ai plugin WPML o Pods.
@@ -129,7 +129,7 @@ Esclusi:
 - Conversione dei video a un nuovo modello multilingua.
 - Refactoring generale del tema.
 - Modifiche ai plugin.
-- Nuove funzionalità amministrative.
+- Nuove funzionalità amministrative permanenti o non pertinenti all'import temporaneo autorizzato.
 - Revisione generale del design.
 - Bonifiche editoriali non concordate.
 - Aggiornamenti generali della produzione non pertinenti allo sviluppo.
@@ -222,10 +222,11 @@ Non modificare copie legacy degli helper. Non ripetere la discovery generale gi�
 
 - Ambiente WordPress locale funzionante su XAMPP.
 - Tema child collegato al repository Git.
-- WP-CLI disponibile.
+- WP-CLI disponibile in locale, non disponibile in produzione.
+- Stessa procedura tramite interfaccia WordPress temporanea nei due ambienti; CLI facoltativa in locale.
 - Sviluppo e collaudo in locale.
 - Nessuno staging remoto necessario.
-- Produzione attualmente non raggiungibile per completare l'allineamento.
+- Chiusura 04/12/2026: produzione non raggiungibile via HTTP e FTP dal contesto operativo; archivi di produzione non disponibili.
 
 Stato ambiente locale: UPDATE REQUIRED.
 
@@ -251,7 +252,7 @@ Strategia approvata:
 - Ripetere i test preliminari.
 - Aggiornare la Project Card dopo l'effettivo allineamento.
 
-Non iniziare lo sviluppo prima della validazione dell'ambiente.
+Non avviare l'integrazione prima della validazione dell'ambiente. Eccezione autorizzata: infrastruttura STEP 04A e preparazione dello strumento STEP 04B, verificabili in isolamento, senza scritture WordPress.
 
 ## F. Roadmap
 
@@ -267,15 +268,13 @@ Stato: concluso con esito UPDATE REQUIRED.
 
 ### STEP 02 — Blueprint e coordinamento GitHub
 
-Stato: IN VALIDAZIONE.
+Stato: PASS, validato da ChatGPT.
 
-Creazione branch dedicato e pubblicazione documento operativo.
+Blueprint pubblicato sul branch `feature/multilingual-documents` (`eb22615`). Junction: PASS, stesso working tree confermato da percorso risolto, volume e ID NTFS di root, `.git`, indice e file campione.
 
 ### STEP 03 — Allineamento ambiente locale
 
-Stato: BLOCKED.
-
-In attesa della disponibilità del backup di produzione.
+Stato: BLOCKED. Alla chiusura del 04/12/2026, timeout sulla richiesta HTTP al sito pubblico e sulla connessione TCP all'endpoint FTP configurato; autenticazione FTP non tentata. In attesa del ripristino dell'accesso o della consegna degli archivi completi.
 
 Accettazione:
 
@@ -289,16 +288,47 @@ Accettazione:
 
 ### STEP 04 — Infrastruttura condivisa
 
-Stato: TODO.
+Stato: parziale. STEP 04A e 04B PASS in isolamento; collaudo WordPress BLOCKED dallo STEP 03.
 
-Registro linguistico, contratto documento, helper condivisi e procedura di creazione dei termini.
+### STEP 04A — Infrastruttura anticipata
 
-Accettazione:
+Sviluppo anticipato autorizzato per la parte indipendente dall'allineamento locale. Esito: PASS per i controlli isolati; integrazione non testata.
 
-- Catalogo completo.
-- Termini legacy preservati.
-- Asset e fallback verificati.
-- Procedura idempotente validata in locale.
+| File | Attività completata |
+|---|---|
+| `inc/helpers/language-registry.php` | Catalogo di 22 voci in ordine approvato; slug, codice, nome, etichetta e asset espliciti. |
+| `inc/helpers/language-flag.php` | Tre firme pubbliche preservate. `img.lang-flag` mantenuto, fallback testuale per asset mancanti o non caricabili. Portogallo `pt-pt.svg`, Polonia `pl.svg`, Sudafrica `za.country.svg` per Afrikaans. |
+| `inc/helpers/multilingual-document.php` | Record JSON-serializzabile per ID già risolto da WPML; liste assegnate e filtrabili separate, distinzione tra nessuna lingua, legacy e errore; ordinamento e dedup per singolo prodotto/sezione. |
+| `inc/helpers/additional-language-terms.php`, `import/additional-language-terms.php` | Pianificatore conservativo e procedura WP-CLI esplicita, fuori dal bootstrap. Simulazione, blocco ambiguità, applicazione vincolata al piano approvato, report ID e verifica finale dei mancanti. |
+| `tests/multilingual-documents.php` | Fixture isolate, senza bootstrap WordPress né DB. |
+| `docs/active/multilingual-documents-blueprint.md` | Stato, evidenze e punto di arresto. |
+
+- **PASS:** lint PHP dei sei file; suite PHP isolata con e senza asset WPML; ispezione visiva dei 22 SVG locali, incluso il mapping polacco; fallback browser isolato su immagine bloccata e su clone usato dai consumatori. Fixture completa: seconda pianificazione con zero mancanti, non esecuzione dell'import.
+- **FAIL:** nessuno nei controlli eseguiti.
+- **NOT TESTED:** simulazione e applicazione WP-CLI sul sito, configurazione e dati reali WPML/Pods, filtri e contenuti end-to-end (incluso Tempus). Raccoglitori, renderer e filtri invariati; nessuna scrittura DB, modifica di configurazione, deploy o commit funzionale.
+
+Punto di arresto: prima della prima simulazione sull'inventario WordPress allineato e prima di collegare il contratto ai consumatori. Procedura aggiornata nello STEP 04B.
+
+### STEP 04B — Import amministrativo e validazione WordPress
+
+Stato: PASS in isolamento per la preparazione. Attivazione, collaudo WordPress e applicazione BLOCKED dallo STEP 03. Nessun termine creato sul sito.
+
+| File | Attività completata |
+|---|---|
+| `inc/helpers/additional-language-import.php` | Servizio unico: lettura inventario, impronta vincolata al sito, lock condiviso MySQL/MariaDB, verifica sotto lock, inserimento per API e report ID. Pianificatore STEP 04A invariato. |
+| `import/additional-language-terms.php` | Adattatore WP-CLI facoltativo per il locale, senza duplicazione della logica. |
+| `import/additional-language-terms-admin.php` | Adattatore MU-plugin temporaneo: pagina nativa Strumenti, capability `manage_options` e `manage_terms` della tassonomia, POST e nonce distinti per simulazione e applicazione. Il nonce di applicazione è legato all'impronta mostrata. |
+| `tests/additional-language-import.php` | Fixture in memoria per autorizzazioni, POST, nonce, piano, concorrenza, idempotenza e report. |
+
+- **PASS:** lint dei nove file PHP degli STEP 04A/04B, suite regressione 04A e 27 verifiche isolate 04B (inclusi replay, lock perso/occupato/non disponibile e report dopo errore parziale). Controllo statico e fixture browser offline a 390/1200 px: tabella, assenza di overflow e conferma via tastiera.
+- **FAIL:** nessuno nei controlli eseguiti.
+- **NOT TESTED:** pagina nel vero wp-admin, nonce/sessione WordPress, acquisizione del lock con connessioni reali, integrazione WPML/Pods, nessuna creazione reale o collaudo end-to-end.
+
+Dopo STEP 03 e nuova autorizzazione:
+
+1. Con il servizio presente nel tema child attivo, installare temporaneamente **solo** `import/additional-language-terms-admin.php` in `wp-content/mu-plugins/`. Non serve attivazione via DB. Aprire **Strumenti → Import lingue aggiuntive** e simulare; verificare sito, nomi, slug, ID e impronta. Nessuna simulazione autorizza scritture da sola.
+2. Per applicare, ottenere approvazione esplicita del piano e backup, poi confermare dalla stessa pagina. Il servizio blocca ambiguità, piano cambiato, concorrenza o assenza del lock. Prima del via libera, verificare che lock e scritture usino la stessa connessione al DB primario. Il lock coordina le esecuzioni della procedura, non la normale modifica da altri strumenti: usare una finestra senza editing concorrente dei termini.
+3. Conservare il report degli ID per ambiente fuori dal repository, anche in caso di esito parziale. La procedura non è atomica: esaminare il report e ripianificare, senza rollback automatico. Ripetere la simulazione (zero mancanti), verificare selettori, legacy e asset sul sito. Rimuovere il MU-plugin dopo la verifica.
 
 ### STEP 05 — Prodotto e tipi prodotto
 
@@ -403,9 +433,8 @@ Non dichiarare PASS per test non eseguiti.
 - Nessun trasferimento del database locale in produzione.
 - Inventario dei termini live prima della creazione dei mancanti.
 - Backup preventivo dei file e del database.
-- Simulazione della procedura di creazione termini.
-- Rilascio dei soli file del tema necessari tramite configurazione FTP corrente.
-- Creazione controllata dei termini mancanti mediante API WordPress in produzione.
+- Simulazione e creazione controllata dei termini mancanti via Strumenti WordPress, senza WP-CLI in produzione, secondo lo STEP 04B.
+- Rilascio dei soli file del tema necessari tramite configurazione FTP corrente e, previa autorizzazione, del singolo MU-plugin temporaneo. Rimozione del MU-plugin dopo verifica.
 - Nessuna cancellazione automatica di file remoti.
 - Invalidazione delle cache pertinenti.
 - Verifica frontend e backend.
@@ -446,7 +475,7 @@ Il blueprint non deve contenere credenziali, dump, dati personali, informazioni 
 
 - Analisi: PASS.
 - Decisioni funzionali: APPROVATE.
-- Implementazione: NON AVVIATA.
+- Implementazione: STEP 04A e strumento STEP 04B verificati in isolamento; integrazione NON AVVIATA.
 - Ambiente locale: UPDATE REQUIRED.
 - Allineamento produzione: BLOCKED.
 - Rilascio: NON AUTORIZZATO.
@@ -461,11 +490,32 @@ Il blueprint non deve contenere credenziali, dump, dati personali, informazioni 
 - Rilevata divergenza dei dati locali rispetto alla produzione.
 - Approvata strategia di aggiornamento locale tramite backup completo.
 - Approvato utilizzo di GitHub come fonte condivisa del blueprint.
+- STEP 02 validato da ChatGPT; junction verificata in sola lettura (stesso working tree).
+- Autorizzato e completato lo STEP 04A in isolamento, senza eseguire la procedura WP-CLI.
+- WP-CLI assente in produzione: predisposto adattatore amministrativo temporaneo STEP 04B su servizio condiviso, senza installarlo né eseguirlo su WordPress.
 
-### Prossimo step
+### Chiusura sessione — 04/12/2026
 
-Completare e validare la pubblicazione del blueprint.
+- **PASS:** STEP 02 e junction (stesso working tree, confermato in chiusura); STEP 04A e 04B in isolamento. Rieseguiti lint di 9 PHP, 26 verifiche STEP 04A per modalità con/senza asset WPML, 27 verifiche STEP 04B e `git diff --check`. Evidenze visive e fixture browser riportate negli step. Nessun FAIL nei test isolati.
+- **BLOCKED:** STEP 03, timeout HTTP e FTP. Nessun aggiornamento locale e nessun rilascio.
+- **NOT TESTED:** pagina, capability e nonce nel vero wp-admin; lock su connessioni DB reali; simulazione e idempotenza con inventario rappresentativo; compatibilità WPML/Pods, selettori e caso Tempus; integrazione e regressioni dei filtri. La matrice funzionale resta invariata.
+- **Working tree funzionale preservato:** `inc/helpers/language-flag.php` modificato e tracciato. Otto file nuovi non tracciati, elencati sotto. Tutti e nove copiati fuori dal repository e verificati byte per byte tramite manifest SHA-256. Nessun file funzionale nel commit di chiusura.
 
-Successivamente, attendere disponibilità degli archivi della produzione per aggiornare l'ambiente locale.
+File nuovi non tracciati:
 
-Nessuna implementazione funzionale autorizzata.
+- `inc/helpers/language-registry.php`
+- `inc/helpers/multilingual-document.php`
+- `inc/helpers/additional-language-terms.php`
+- `inc/helpers/additional-language-import.php`
+- `import/additional-language-terms.php`
+- `import/additional-language-terms-admin.php`
+- `tests/multilingual-documents.php`
+- `tests/additional-language-import.php`
+
+### Punto di arresto e sequenza di ripresa
+
+Stop **prima di copiare il MU-plugin in WordPress e prima della prima simulazione sull'inventario allineato**. Raccoglitori, renderer e filtri non toccati; nessuna creazione di termini.
+
+1. Ottenere gli archivi di produzione e autorizzazione allo STEP 03. Fare backup del locale, isolare integrazioni, allineare ambiente, preservare junction e verificare Tempus e Inglese iniziale. Aggiornare la Project Card solo dopo l'allineamento validato.
+2. Con nuova autorizzazione allo STEP 04B, installare sul locale il MU-plugin temporaneo ed eseguire **solo la simulazione**. Verificare capability, nonce e lock su WordPress reale senza creare termini; rivedere inventario, collisioni e impronta. WP-CLI resta facoltativo in locale.
+3. Solo dopo approvazione separata del piano e backup, applicare sul locale; salvare il report ID, ripetere la simulazione fino a zero mancanti, verificare legacy e selettori, rimuovere il MU-plugin. Richiedere validazione prima di commit funzionali o STEP 05. Produzione solo in fase di rilascio autorizzata.
