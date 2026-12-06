@@ -10,6 +10,8 @@
  * @author Novacom
  */
 
+require_once dirname(__DIR__) . '/helpers/product-documents.php';
+
 class ToroLayoutManager {
     
     /**
@@ -360,8 +362,12 @@ class ToroLayoutManager {
     public static function get_tipo_prodotto_content_availability($term) {
         $cache_key = self::CACHE_PREFIX . "tipo_content_check_{$term->term_id}";
         $cached = wp_cache_get($cache_key);
+        // Le lingue dipendono dal contesto WPML e dalle assegnazioni correnti.
+        $documents = toroag_collect_product_documents($term->term_id, 'tipo_di_prodotto');
+        $has_documents = (bool) ($documents['sheets'] || $documents['documents']);
         
         if ($cached !== false && !self::$debug_mode) {
+            $cached['has_documents'] = $has_documents;
             return $cached;
         }
         
@@ -370,13 +376,13 @@ class ToroLayoutManager {
             'has_hero' => true, // Hero sempre disponibile
             'has_description' => !empty($term->description),
             'has_products' => self::check_term_has_products($term->term_id, 'tipo_di_prodotto'),
-            'has_documents' => self::check_tipo_prodotto_has_documents($term->term_id), // 🔧 FIX WPML AWARENESS
             'has_videos' => !empty(get_term_meta($term->term_id, 'tipo-video', true))
         ];
         
         // Cache per 1 ora
         wp_cache_set($cache_key, $availability, '', self::CACHE_DURATION);
         
+        $availability['has_documents'] = $has_documents;
         return $availability;
     }
     
@@ -439,15 +445,18 @@ class ToroLayoutManager {
     public static function get_product_content_availability($product_id) {
         $cache_key = self::CACHE_PREFIX . "content_check_{$product_id}";
         $cached = wp_cache_get($cache_key);
+        // Le lingue dipendono dal contesto WPML e dalle assegnazioni correnti.
+        $documents = toroag_collect_product_documents($product_id, 'prodotto');
+        $has_documents = (bool) ($documents['sheets'] || $documents['documents']);
         
         if ($cached !== false && !self::$debug_mode) {
+            $cached['has_documents'] = $has_documents;
             return $cached;
         }
         
         // Query leggere - solo existence check
         $availability = [
             'has_main_content' => !empty(get_post_field('post_content', $product_id)),
-            'has_documents' => !empty(get_post_meta($product_id, 'scheda_prodotto', true)),
             'has_videos' => !empty(get_post_meta($product_id, 'video_prodotto', true)),
             'has_cultures' => !empty(get_the_terms($product_id, 'coltura')),
             'has_featured_image' => has_post_thumbnail($product_id),
@@ -458,6 +467,7 @@ class ToroLayoutManager {
         // Cache per 1 ora
         wp_cache_set($cache_key, $availability, '', self::CACHE_DURATION);
         
+        $availability['has_documents'] = $has_documents;
         return $availability;
     }
     
@@ -578,7 +588,7 @@ class ToroLayoutManager {
                     
                 case 'documents':
                     // Riusa shortcode esistente [scheda_prodotto_dettaglio]
-                    return do_shortcode('[scheda_prodotto_dettaglio]');
+                    return do_shortcode('[scheda_prodotto_dettaglio sidebar="1"]');
                     
                 case 'cultures':
                     // Riusa shortcode esistente [toro_culture_prodotto]
@@ -1086,130 +1096,6 @@ class ToroLayoutManager {
         return false;
     }
 
-    /**
-     * 🔧 Controlla se un tipo prodotto ha documenti (WPML aware)
-     * Replica la logica di scheda-prodotto-dettaglio.php per consistency
-     *
-     * @param int $term_id ID del termine tipo_di_prodotto
-     * @return bool True se ha documenti nella lingua corrente
-     */
-    private static function check_tipo_prodotto_has_documents($term_id) {
-        $current = defined('ICL_LANGUAGE_CODE') ? ICL_LANGUAGE_CODE : apply_filters('wpml_current_language', null);
-        $default = apply_filters('wpml_default_language', null);
-
-        // 🔧 DEBUG: Array per accumulare output HTML
-        $debug_output = [];
-        $debug_enabled = isset($_GET['debug_docs']);
-
-        if ($debug_enabled) {
-            $debug_output[] = "🔧 LAYOUT AVAILABILITY CHECK: Current Lang={$current}, Term ID={$term_id}";
-        }
-
-        // Helper per controllare esistenza documenti per un campo
-        $check_field_exists = function($field, $meta_file_key) use ($term_id, $current, $default, $debug_enabled, &$debug_output) {
-            // 1. Prova PODS per lingua corrente
-            $term_id_current = apply_filters('wpml_object_id', $term_id, 'tipo_di_prodotto', true, $current) ?: $term_id;
-            $pod = pods('tipo_di_prodotto', $term_id_current, ['lang' => $current]);
-            $items = ($pod && $pod->exists()) ? $pod->field($field) : [];
-            
-            // Fix per PODS che ritorna false
-            if (!is_array($items)) {
-                $items = [];
-            }
-
-            // 🔧 DEBUG: PODS results
-            if ($debug_enabled) {
-                $debug_output[] = "  PODS field={$field}, items count=" . count($items);
-            }
-
-            // 2. Fallback a term_meta per lingua default
-            if (empty($items)) {
-                $term_id_def = apply_filters('wpml_object_id', $term_id, 'tipo_di_prodotto', true, $default) ?: $term_id;
-                $meta_items = get_term_meta($term_id_def, $field, false);
-                foreach ((array) $meta_items as $raw) {
-                    $items[] = $raw;
-                }
-
-                if ($debug_enabled) {
-                    $debug_output[] = "  term_meta items count=" . count($items);
-                }
-            }
-
-            // 🔧 DEBUG PRE-FILTRO: Log TUTTI i documenti recuperati
-            if ($debug_enabled) {
-                $debug_output[] = "🔍 PRE-FILTRO: Field={$field}, Total items=" . count($items);
-                foreach ((array) $items as $idx => $raw) {
-                    $id = is_array($raw) && isset($raw['ID']) ? intval($raw['ID']) : (is_object($raw) && isset($raw->ID) ? intval($raw->ID) : intval($raw));
-                    $raw_str = is_array($raw) ? 'array[' . implode(',', array_keys($raw)) . ']' : (is_object($raw) ? 'object' : $raw);
-                    $debug_output[] = "  Item #{$idx}: ID={$id}, type=" . $raw_str;
-                }
-            }
-
-            // 3. Controlla se almeno un documento è valido per la lingua corrente
-            $has_valid_docs = false;
-            foreach ((array) $items as $raw) {
-                $id = is_array($raw) && isset($raw['ID']) ? intval($raw['ID']) : (is_object($raw) && isset($raw->ID) ? intval($raw->ID) : intval($raw));
-                if (!$id) continue;
-
-                $elem_id = apply_filters('wpml_object_id', $id, $field === 'scheda_prodotto_tipo' ? 'scheda_prodotto' : 'documento_prodotto', true, $current) ?: $id;
-                $slug = wp_get_post_terms($elem_id, 'lingua_aggiuntiva', ['fields'=>'slugs'])[0] ?? '';
-
-                // 🔧 DEBUG: Log dettagli documento
-                if ($debug_enabled) {
-                    $doc_title = get_the_title($elem_id);
-                    $file_id = get_post_meta($elem_id, $meta_file_key, true);
-                    $has_file = $file_id && wp_get_attachment_url($file_id) ? 'YES' : 'NO';
-                    $debug_output[] = "    Doc: original_id={$id}, elem_id={$elem_id}, slug='{$slug}', title='{$doc_title}', has_file={$has_file}";
-                }
-
-                // 🔧 FIX: Logica semplificata basata su doc-plus-view.php
-                if ($current === 'it') {
-                    // Italiano: mostra SOLO documenti italiani (o senza lingua)
-                    if ($slug === 'italiano' || $slug === '') {
-                        $file_id = get_post_meta($elem_id, $meta_file_key, true);
-                        if ($file_id && wp_get_attachment_url($file_id)) {
-                            $has_valid_docs = true;
-                            // 🔧 DEBUG: Rimosso break per vedere TUTTI i documenti
-                            if (!$debug_enabled) break;
-                        }
-                    }
-                } else {
-                    // Altre lingue: mostra TUTTO tranne italiano
-                    if ($slug !== 'italiano') {
-                        $file_id = get_post_meta($elem_id, $meta_file_key, true);
-                        if ($file_id && wp_get_attachment_url($file_id)) {
-                            $has_valid_docs = true;
-                            // 🔧 DEBUG: Rimosso break per vedere TUTTI i documenti
-                            if (!$debug_enabled) break;
-                        }
-                    }
-                }
-            }
-
-            if ($debug_enabled) {
-                $debug_output[] = "✅ RESULT Field {$field}: has_valid_docs=" . ($has_valid_docs ? 'YES' : 'NO');
-            }
-
-            return $has_valid_docs;
-        };
-        
-        // Controlla entrambi i tipi di documenti
-        $has_schede = $check_field_exists('scheda_prodotto_tipo', 'scheda-prodotto');
-        $has_docs = $check_field_exists('documento_prodotto_tipo', 'documento-prodotto');
-
-        $result = $has_schede || $has_docs;
-
-        if ($debug_enabled) {
-            $debug_output[] = "\n🎯 FINAL RESULT: Term {$term_id}, Lang {$current}, Result=" . ($result ? 'HAS_DOCS ✅' : 'NO_DOCS ❌');
-            $debug_output[] = "  has_schede={$has_schede}, has_docs={$has_docs}";
-
-            // Output HTML debug
-            echo self::debug_output(implode("\n", $debug_output));
-        }
-
-        return $result;
-    }
-    
     /**
      * Formatta output di debug
      */

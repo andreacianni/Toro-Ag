@@ -1,127 +1,141 @@
 document.addEventListener('DOMContentLoaded', function () {
+    var config = window.toroProductDocumentsFilter || {};
+    var allLabel = config.allLanguages || 'All languages';
+    var documentsLabel = config.documentsLabel || 'Documents';
+
+    function documentLanguages(item) {
+        try {
+            var values = JSON.parse(item.dataset.filterableLanguages);
+            return Array.isArray(values) ? values.filter(function (value) {
+                return value && typeof value.slug === 'string' && value.slug !== '';
+            }).map(function (value) { return value.slug; }) : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
     document.querySelectorAll('[data-product-documents-sidebar]').forEach(function (sidebar) {
-        var filter = sidebar.querySelector('[data-product-documents-filter]');
-        var documentItems = Array.prototype.slice.call(
-            sidebar.querySelectorAll('[data-product-documents-group]')
-        ).filter(function (item) {
-            return item.dataset.lang;
-        });
-        // Video: blocco isolato, rimuovibile dal filtro senza toccare i documenti.
-        var videoItems = Array.prototype.slice.call(
-            sidebar.querySelectorAll('[data-product-video]')
-        ).filter(function (item) {
-            return item.dataset.lang;
-        });
-        var filterItems = documentItems.concat(videoItems);
-
-        if (!filter) {
-            return;
+        function scoped(selector) {
+            return Array.from(sidebar.querySelectorAll(selector)).filter(function (element) {
+                return element.closest('[data-product-documents-sidebar]') === sidebar;
+            });
         }
 
-        var documentCard = sidebar.querySelector('[data-product-documents-card]');
-        var videoSection = sidebar.querySelector('.toro-layout-videos-section');
-
-        if (!filterItems.length) {
-            if (documentCard) {
-                documentCard.hidden = true;
-            }
-            if (videoSection) {
-                videoSection.hidden = true;
-            }
-            return;
-        }
-
-        var languages = [];
-        filterItems.forEach(function (item) {
-            if (languages.indexOf(item.dataset.lang) === -1) {
-                languages.push(item.dataset.lang);
-            }
+        scoped('[data-document-globe]').forEach(function (globe) {
+            var reset = function () { delete globe.dataset.dismissed; };
+            globe.addEventListener('focus', reset);
+            globe.addEventListener('mouseenter', reset);
+            globe.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    globe.dataset.dismissed = '';
+                    event.stopPropagation();
+                }
+            });
         });
 
-        var controls = filter.querySelector('[data-product-documents-filter-controls]');
-        if (!controls) {
-            return;
-        }
+        var filter = scoped('[data-product-documents-filter]')[0];
+        var controls = filter && filter.querySelector('[data-product-documents-filter-controls]');
+        if (!controls) return;
+
+        var options = new Map();
+        var documents = scoped('[data-product-document]').map(function (item) {
+            var badges = new Map(Array.from(item.querySelectorAll('[data-document-badge]')).map(function (badge) {
+                return [badge.dataset.documentBadge, badge];
+            }));
+            var languages = new Set(documentLanguages(item));
+            languages.forEach(function (slug) {
+                var badge = badges.get(slug);
+                if (!options.has(slug)) {
+                    options.set(slug, { label: (badge && badge.dataset.label) || slug, badge: badge, count: 0 });
+                }
+                options.get(slug).count++;
+            });
+            return { element: item, languages: languages, badges: badges, globe: item.querySelector('[data-document-globe]') };
+        });
+        var videos = scoped('[data-product-video][data-lang]').filter(function (item) { return item.dataset.lang; });
+        videos.forEach(function (video) {
+            var slug = video.dataset.lang;
+            if (options.has(slug)) return;
+            var flag = video.querySelector('img.lang-flag, .lang-flag-label');
+            options.set(slug, { label: (flag && (flag.alt || flag.textContent.trim())) || slug, flag: flag, count: 0 });
+        });
+        if (!options.size) return;
+
+        var card = scoped('[data-product-documents-card]')[0];
+        var sections = scoped('[data-product-documents-section]');
+        var documentContainer = scoped('[data-product-documents-container]')[0];
+        var videoSection = scoped('.toro-layout-videos-section')[0];
         controls.setAttribute('role', 'group');
-
-        var config = window.toroProductDocumentsFilter || {};
         controls.setAttribute('aria-label', config.chooseLanguage || 'Choose language');
 
-        function updateItemsVisibility(items, language, showAll) {
-            items.forEach(function (item) {
-                item.hidden = !showAll && item.dataset.lang !== language;
+        function select(language) {
+            var all = language === '';
+            documents.forEach(function (document) {
+                // Gli elementi del tipo senza lingua restano disponibili in Tutte.
+                document.element.hidden = !all && !document.languages.has(language);
+                if (document.globe) document.globe.hidden = !all;
+                document.badges.forEach(function (badge, slug) {
+                    badge.hidden = all ? !!document.globe : slug !== language;
+                });
+            });
+            sections.forEach(function (section) {
+                section.hidden = !section.querySelector('[data-product-document]:not([hidden])');
+            });
+            var noDocuments = !sections.some(function (section) { return !section.hidden; });
+            if (card) card.hidden = noDocuments;
+            if (documentContainer) documentContainer.hidden = noDocuments;
+            videos.forEach(function (video) { video.hidden = !all && video.dataset.lang !== language; });
+            if (videoSection && videos.length) videoSection.hidden = !videos.some(function (video) { return !video.hidden; });
+            Array.from(controls.querySelectorAll('button')).forEach(function (button) {
+                var active = button.dataset.lang === language;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', String(active));
             });
         }
 
-        function updateVideoVisibility(language, showAll) {
-            updateItemsVisibility(videoItems, language, showAll);
-            if (videoSection) {
-                videoSection.hidden = !videoSection.querySelector('[data-product-video]:not([hidden])');
-            }
-        }
-
-        function selectLanguage(language) {
-            var showAll = language === '';
-            updateItemsVisibility(documentItems, language, showAll);
-
-            if (documentCard) {
-                Array.prototype.forEach.call(
-                    documentCard.querySelectorAll('[data-product-documents-section]'),
-                    function (section) {
-                        section.hidden = !section.querySelector('[data-product-documents-group]:not([hidden])');
-                    }
-                );
-                documentCard.hidden = !documentCard.querySelector('[data-product-documents-section]:not([hidden])');
-            }
-
-            updateVideoVisibility(language, showAll);
-
-            Array.prototype.forEach.call(controls.querySelectorAll('button'), function (button) {
-                button.classList.toggle('active', button.dataset.lang === language);
-                button.setAttribute('aria-pressed', button.dataset.lang === language ? 'true' : 'false');
-            });
-        }
-
-        languages.forEach(function (language) {
-            var item = filterItems.find(function (candidate) {
-                return candidate.dataset.lang === language;
-            });
-            var flag = item ? item.querySelector('img.lang-flag') : null;
-            var label = flag && flag.alt ? flag.alt : language;
+        function addButton(slug, option) {
             var button = document.createElement('button');
-
             button.type = 'button';
             button.className = 'filter-flag btn btn-sm btn-outline-secondary p-1';
-            button.dataset.lang = language;
-            button.title = label;
-            button.setAttribute('aria-label', label);
-            button.setAttribute('aria-pressed', 'false');
-            button.appendChild(flag ? flag.cloneNode(true) : document.createTextNode(label));
-            button.addEventListener('click', function () {
-                selectLanguage(language);
-            });
+            button.dataset.lang = slug;
+            button.dataset.documentCount = option.count;
+            button.title = option.label;
+            button.setAttribute('aria-label', option.label + ' — ' + documentsLabel + ': ' + option.count);
+            var visual = document.createElement('span');
+            visual.setAttribute('aria-hidden', 'true');
+            if (!slug) {
+                var globe = document.createElement('i');
+                globe.className = 'bi bi-globe2';
+                visual.appendChild(globe);
+            } else if (option.badge) {
+                Array.from(option.badge.childNodes).forEach(function (node) { visual.appendChild(node.cloneNode(true)); });
+            } else if (option.flag) {
+                visual.appendChild(option.flag.cloneNode(true));
+            } else {
+                visual.textContent = option.label;
+            }
+            button.appendChild(visual);
+            if (option.count > 0) {
+                var count = document.createElement('span');
+                count.className = 'ms-1';
+                count.setAttribute('aria-hidden', 'true');
+                count.textContent = option.count;
+                button.appendChild(count);
+            }
+            button.addEventListener('click', function () { select(slug); });
             controls.appendChild(button);
-        });
+        }
 
-        var allLanguagesButton = document.createElement('button');
-        allLanguagesButton.type = 'button';
-        allLanguagesButton.className = 'filter-flag btn btn-sm btn-outline-secondary p-1';
-        allLanguagesButton.dataset.lang = '';
-        allLanguagesButton.title = config.allLanguages || 'All languages';
-        allLanguagesButton.setAttribute('aria-label', config.allLanguages || 'All languages');
-        allLanguagesButton.setAttribute('aria-pressed', 'false');
-        allLanguagesButton.innerHTML = '<i class="bi bi-globe2"></i>';
-        allLanguagesButton.addEventListener('click', function () {
-            selectLanguage('');
+        var order = config.order || {};
+        var languages = Array.from(options.keys()).sort(function (a, b) {
+            return (order[a] ?? Number.MAX_SAFE_INTEGER) - (order[b] ?? Number.MAX_SAFE_INTEGER)
+                || options.get(a).label.localeCompare(options.get(b).label, undefined, { sensitivity: 'base' })
+                || a.localeCompare(b);
         });
-        controls.appendChild(allLanguagesButton);
-
+        languages.forEach(function (slug) { addButton(slug, options.get(slug)); });
+        addButton('', { label: allLabel, count: documents.length });
         filter.hidden = false;
-
-        var initialLanguage = config.currentLang === 'en' && languages.indexOf('inglese') !== -1
-            ? 'inglese'
-            : languages[0];
-
-        selectLanguage(initialLanguage);
+        select(config.currentLang === 'en' && options.has('inglese') ? 'inglese'
+            : (sidebar.dataset.productDocumentsDefault === 'all' ? '' : languages[0]));
     });
 });

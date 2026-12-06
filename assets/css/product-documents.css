@@ -1,0 +1,40 @@
+/* Solo sidebar/shortcode documenti di prodotto e tipo prodotto. */
+[data-product-documents-sidebar] :is([data-product-document], [data-document-globe], [data-document-badge], [data-product-documents-card], [data-product-documents-section], [data-product-documents-container], [data-product-documents-filter], [data-product-video], .toro-layout-videos-section)[hidden] {
+    display: none !important;
+}
+
+.toro-document-indicator {
+    position: relative;
+    max-inline-size: 7rem;
+    overflow-wrap: anywhere;
+}
+
+.toro-document-globe {
+    display: inline-block;
+    padding-inline: .2em;
+    cursor: help;
+}
+
+.toro-document-globe:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.toro-document-tooltip {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    visibility: hidden;
+    width: max-content;
+    max-inline-size: min(12rem, 65vw);
+    padding: .35rem .55rem;
+    border-radius: .25rem;
+    background: #212529;
+    color: #fff;
+}
+
+.toro-document-globe:not([data-dismissed]):is(:hover, :focus) + .toro-document-tooltip,
+.toro-document-globe:not([data-dismissed]) + .toro-document-tooltip:hover {
+    visibility: visible;
+}
