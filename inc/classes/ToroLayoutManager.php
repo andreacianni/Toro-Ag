@@ -997,103 +997,12 @@ class ToroLayoutManager {
      * @return bool True se ha brochure nella lingua corrente
      */
     private static function check_coltura_has_brochures($term_id) {
-        $current = defined('ICL_LANGUAGE_CODE') ? ICL_LANGUAGE_CODE : apply_filters('wpml_current_language', null);
-        $default = apply_filters('wpml_default_language', null);
-        
-        // 1. Prova PODS per lingua corrente
-        $term_id_current = apply_filters('wpml_object_id', $term_id, 'coltura', true, $current) ?: $term_id;
-        $pod = pods('coltura', $term_id_current, ['lang' => $current]);
-        $items = ($pod && $pod->exists()) ? $pod->field('brochure_coltura') : [];
-        
-        // Fix per PODS che ritorna false
-        if (!is_array($items)) {
-            $items = [];
-        }
-        
-        // 2. Fallback a term_meta per lingua default
-        if (empty($items)) {
-            $term_id_def = apply_filters('wpml_object_id', $term_id, 'coltura', true, $default) ?: $term_id;
-            $meta_items = get_term_meta($term_id_def, 'brochure_coltura', false);
-            foreach ((array) $meta_items as $raw) {
-                $items[] = $raw;
-            }
-        }
-        
-        // 3. Controlla se almeno una brochure è valida per la lingua corrente
-        foreach ((array) $items as $raw) {
-            $id = is_array($raw) && isset($raw['ID']) ? intval($raw['ID']) : (is_object($raw) && isset($raw->ID) ? intval($raw->ID) : intval($raw));
-            if (!$id) continue;
-            
-            $brochure_id = apply_filters('wpml_object_id', $id, 'brochure_coltura', true, $current) ?: $id;
-            $slug = wp_get_post_terms($brochure_id, 'lingua_aggiuntiva', ['fields'=>'slugs'])[0] ?? '';
-            
-            // 🔧 FIX: Logica semplificata basata su doc-plus-view.php
-            if ($current === 'it') {
-                // Italiano: mostra SOLO brochure italiane (o senza lingua)
-                if ($slug === 'italiano' || $slug === '') {
-                    $file_id = get_post_meta($brochure_id, 'brochure-file', true);
-                    if ($file_id && wp_get_attachment_url($file_id)) {
-                        return true;
-                    }
-                }
-            } else {
-                // Altre lingue: mostra TUTTO tranne italiano
-                if ($slug !== 'italiano') {
-                    $file_id = get_post_meta($brochure_id, 'brochure-file', true);
-                    if ($file_id && wp_get_attachment_url($file_id)) {
-                        return true;
-                    }
-                }
-            }
-        }
-        
-        return false;
+        return (bool) toroag_collect_brochure_coltura($term_id);
     }
 
-    /**
-     * Controlla se una coltura ha doc_plus associati (WPML aware)
-     *
-     * @param int $term_id ID del termine coltura
-     * @return bool True se ha doc_plus nella lingua corrente
-     */
+    /** Controlla se la sezione Doc-plus ha link visibili nel contesto corrente. */
     private static function check_coltura_has_doc_plus($term_id) {
-        $current = defined('ICL_LANGUAGE_CODE') ? ICL_LANGUAGE_CODE : apply_filters('wpml_current_language', null);
-        $default = apply_filters('wpml_default_language', null);
-
-        $term_id_current = apply_filters('wpml_object_id', $term_id, 'coltura', true, $current) ?: $term_id;
-        $pod = pods('coltura', $term_id_current, ['lang' => $current]);
-        $items = ($pod && $pod->exists()) ? $pod->field('doc_plus_coltura') : [];
-
-        if (!is_array($items)) {
-            $items = [];
-        }
-
-        if (empty($items)) {
-            $term_id_def = apply_filters('wpml_object_id', $term_id, 'coltura', true, $default) ?: $term_id;
-            $meta_items = get_term_meta($term_id_def, 'doc_plus_coltura', false);
-            foreach ((array) $meta_items as $raw) {
-                $items[] = $raw;
-            }
-        }
-
-        foreach ((array) $items as $raw) {
-            $id = is_array($raw) && isset($raw['ID']) ? intval($raw['ID']) : (is_object($raw) && isset($raw->ID) ? intval($raw->ID) : intval($raw));
-            if (!$id) continue;
-
-            $doc_id = apply_filters('wpml_object_id', $id, 'doc_plus', true, $current) ?: $id;
-            $pod_doc = pods('doc_plus', $doc_id, ['lang' => $current]);
-
-            if (!$pod_doc || !method_exists($pod_doc, 'exists') || !$pod_doc->exists()) {
-                $fallback_doc_id = apply_filters('wpml_object_id', $id, 'doc_plus', true, $default) ?: $id;
-                $pod_doc = pods('doc_plus', $fallback_doc_id, ['lang' => $default]);
-            }
-
-            if ($pod_doc && method_exists($pod_doc, 'exists') && $pod_doc->exists()) {
-                return true;
-            }
-        }
-
-        return false;
+        return (bool) toroag_collect_doc_plus_coltura($term_id);
     }
 
     /**

@@ -3,7 +3,7 @@
  * View: doc-plus-view.php
  * Riceve in $doc_plus_data l'array completo di doc_plus + attachments + flag,
  * e il parametro 'layout' estratto dal loader.
- * Ordina gli allegati secondo toroag_get_language_order e mostra le bandiere per lingue aggiuntive.
+ * Gli allegati sono già selezionati e ordinati per il contesto corrente.
  */
 
 if ( empty( $doc_plus_data ) || ! is_array( $doc_plus_data ) ) {
@@ -35,8 +35,7 @@ if ( isset($griglia) && trim($griglia) !== '' ) {
   $grid_class = $default_grid_classes[ count( $doc_plus_data ) ] ?? 'row';
 }
 
-// Recuperiamo la mappa di priorità lingue
-$order_map = function_exists('toroag_get_language_order') ? toroag_get_language_order() : [];
+$current_lang = toroag_product_documents_language();
 
 // Apriamo la griglia delle card
 echo '<div class="'. $grid_class .' doc-plus-view-layout-' . esc_attr( $layout ) . '">';
@@ -45,29 +44,7 @@ foreach ( $doc_plus_data as $index => $doc ):
     // Inizio ciclo per ogni documento con layout corrente
     echo '<!-- Inizio ciclo document #: ' . ( $index + 1 ) . ' con layout ' . esc_html( $layout ) . ' -->';
 
-    // Lingua corrente
-    $current_lang = defined('ICL_LANGUAGE_CODE') ? ICL_LANGUAGE_CODE : apply_filters('wpml_current_language', null);
-
-    // Ordiniamo allegati secondo la priorità linguistica
-    $attachments = $doc['attachments'];
-    usort( $attachments, function( $a, $b ) use ( $order_map ) {
-        $pr_a = $order_map[ $a['lang']['slug'] ] ?? 999;
-        $pr_b = $order_map[ $b['lang']['slug'] ] ?? 999;
-        return $pr_a <=> $pr_b;
-    } );
-
-    // Debug: numero totale prima del filtro
-    // echo '<!-- Debug: before filter - total attachments ' . count( $attachments ) . ' -->';
-
-    // Filtriamo per lingua corrente
-    $filtered = array_filter( $attachments, function( $att ) use ( $current_lang ) {
-        return $current_lang === 'it'
-            ? ( $att['lang']['slug'] === 'italiano' )
-            : ( $att['lang']['slug'] !== 'italiano' );
-    } );
-
-    // Debug: numero dopo il filtro
-    // echo '<!-- Debug: after filter - filtered attachments ' . count( $filtered ) . ' -->';
+    $filtered = $doc['attachments'];
 
     if ( empty( $filtered ) ) {
         echo '<!-- Skip: no attachments -->';
@@ -75,8 +52,9 @@ foreach ( $doc_plus_data as $index => $doc ):
     }
 
     // Determiniamo se c'è un solo link
-    $single_link = count( $filtered ) === 1;
     $first_attachment = reset( $filtered );
+    // Il globo deve avere focus indipendente dal link della card.
+    $single_link = count( $filtered ) === 1 && !toroag_secondary_is_multilingual( $first_attachment );
     $single_url = $single_link ? esc_url( $first_attachment['url'] ) : '';
 
     // Rendering in base al layout selezionato
@@ -100,22 +78,19 @@ foreach ( $doc_plus_data as $index => $doc ):
                         $attachment_index++;
                         $title = esc_html( $att['title'] );
                         $url   = esc_url( $att['url'] );
-                        $slug  = $att['lang']['slug'];
                         // *** MODIFICATO: aggiunta bandiera prima del titolo e icona dopo il titolo ***
                         $icon_class = function_exists('toroag_get_icon_class') ? toroag_get_icon_class( $url ) : 'bi-file-earmark-text';
                         $border_class = $attachment_index < $attachment_count ? ' border-bottom' : '';
                         echo '<li class="list-group-item border-0 bg-transparent px-0 py-2' . $border_class . '">';
+                        echo '<div class="d-flex align-items-start gap-2">' . toroag_secondary_document_badge( $att, $current_lang );
                         echo '<a href="' . $url . '" target="_blank" class="d-flex align-items-start gap-2 text-decoration-none">';
-                        if ( $slug !== 'italiano' ) {
-                            echo '<span class="flex-shrink-0">' . toroag_get_flag_html( $slug ) . '</span>';
-                        }
                         echo '<span class="doc-plus-link-title flex-grow-1 text-break lh-sm">' . $title . '</span>';
                         if ( $current_lang === 'it' ) {
                             echo ' <i class="' . esc_attr( $icon_class ) . '"></i>';
                         } else {
                             // echo ' <i class="' . esc_attr( $icon_class ) . '"></i>';
                         }
-                        echo '</a></li>';
+                        echo '</a></div></li>';
                     }
                     echo '</ul></div>';
                 echo '</div>';
@@ -227,12 +202,9 @@ foreach ( $doc_plus_data as $index => $doc ):
                 echo '<div class="card-body pt-4 px-4 text-center">';
                 $att = $first_attachment;
                 $title = esc_html( $att['title'] );
-                $slug  = $att['lang']['slug'];
                 $icon_class = function_exists('toroag_get_icon_class') ? toroag_get_icon_class( $att['url'] ) : 'bi-file-earmark-text';
                 echo '<p class="mb-3 d-inline-flex align-items-start gap-2 text-start mw-100">';
-                if ( $slug !== 'italiano' ) {
-                    echo '<span class="flex-shrink-0">' . toroag_get_flag_html( $slug ) . '</span>';
-                }
+                echo toroag_secondary_document_badge( $att, $current_lang );
                 echo '<span class="doc-plus-link-title flex-grow-1 text-break lh-sm">' . $title . '</span>';
                 if ( $current_lang === 'it' ) {
                     echo ' <i class="' . esc_attr( $icon_class ) . '"></i>';
@@ -255,21 +227,18 @@ foreach ( $doc_plus_data as $index => $doc ):
                     $attachment_index++;
                     $title = esc_html( $att['title'] );
                     $url   = esc_url( $att['url'] );
-                    $slug  = $att['lang']['slug'];
                     $icon_class = function_exists('toroag_get_icon_class') ? toroag_get_icon_class( $url ) : 'bi-file-earmark-text';
                     $border_class = $attachment_index < $attachment_count ? ' border-bottom' : '';
                     echo '<li class="list-group-item border-0 bg-transparent px-0 py-2' . $border_class . '">';
+                    echo '<div class="d-flex align-items-start gap-2">' . toroag_secondary_document_badge( $att, $current_lang );
                     echo '<a href="' . $url . '" target="_blank" class="d-flex align-items-start gap-2 text-decoration-none">';
-                    if ( $slug !== 'italiano' ) {
-                        echo '<span class="flex-shrink-0">' . toroag_get_flag_html( $slug ) . '</span>';
-                    }
                     echo '<span class="doc-plus-link-title flex-grow-1 text-start text-break lh-sm">' . $title . '</span>';
                     if ( $current_lang === 'it' ) {
                         echo ' <i class="' . esc_attr( $icon_class ) . '"></i>';
                     } else {
                         // echo ' <i class="' . esc_attr( $icon_class ) . '"></i>';
                     }
-                    echo '</a></li>';
+                    echo '</a></div></li>';
                 }
                 echo '</ul></div></div>';
             }
@@ -296,12 +265,9 @@ foreach ( $doc_plus_data as $index => $doc ):
                     echo '<div class="card-body px-4">';
                         $att = $first_attachment;
                         $title = esc_html( $att['title'] );
-                        $slug  = $att['lang']['slug'];
                         $icon_class = function_exists('toroag_get_icon_class') ? toroag_get_icon_class( $att['url'] ) : 'bi-file-earmark-text';
                         echo '<p class="mb-0 d-flex align-items-start gap-2">';
-                        if ( $slug !== 'italiano' ) {
-                            echo '<span class="flex-shrink-0">' . toroag_get_flag_html( $slug ) . '</span>';
-                        }
+                        echo toroag_secondary_document_badge( $att, $current_lang );
                         echo '<span class="doc-plus-link-title flex-grow-1 text-start text-break lh-sm">' . $title . '</span>';
                         if ( $current_lang === 'it' ) {
                             echo ' <i class="' . esc_attr( $icon_class ) . ' flex-shrink-0"></i>';
@@ -332,21 +298,18 @@ foreach ( $doc_plus_data as $index => $doc ):
                             $attachment_index++;
                             $title = esc_html( $att['title'] );
                             $url   = esc_url( $att['url'] );
-                            $slug  = $att['lang']['slug'];
                             $icon_class = function_exists('toroag_get_icon_class') ? toroag_get_icon_class( $url ) : 'bi-file-earmark-text';
                             $border_class = $attachment_index < $attachment_count ? ' border-bottom' : '';
                             echo '<li class="list-group-item border-0 bg-transparent px-0 py-2' . $border_class . '">';
+                            echo '<div class="d-flex align-items-start gap-2">' . toroag_secondary_document_badge( $att, $current_lang );
                             echo '<a href="' . $url . '" target="_blank" class="d-flex align-items-start gap-2 text-decoration-none">';
-                            if ( $slug !== 'italiano' ) {
-                                echo '<span class="flex-shrink-0">' . toroag_get_flag_html( $slug ) . '</span>';
-                            }
                             echo '<span class="doc-plus-link-title flex-grow-1 text-start text-break lh-sm">' . $title . '</span>';
                             if ( $current_lang === 'it' ) {
                                 echo ' <i class="' . esc_attr( $icon_class ) . ' flex-shrink-0"></i>';
                             } else {
                                 // echo ' <i class="' . esc_attr( $icon_class ) . ' flex-shrink-0"></i>';
                             }
-                            echo '</a></li>';
+                            echo '</a></div></li>';
                         }
                     echo '</ul></div></div>';
                 echo '</div></div>';
@@ -366,12 +329,9 @@ foreach ( $doc_plus_data as $index => $doc ):
                     echo '<div class="col-md-8 d-flex align-items-center"><div class="card-body px-4">';
                         $att = $first_attachment;
                         $title = esc_html( $att['title'] );
-                        $slug  = $att['lang']['slug'];
                         $icon_class = function_exists('toroag_get_icon_class') ? toroag_get_icon_class( $att['url'] ) : 'bi-file-earmark-text';
                         echo '<p class="mb-0 d-flex align-items-start gap-2">';
-                        if ( $slug !== 'italiano' ) {
-                            echo '<span class="flex-shrink-0">' . toroag_get_flag_html( $slug ) . '</span>';
-                        }
+                        echo toroag_secondary_document_badge( $att, $current_lang );
                         echo '<span class="doc-plus-link-title flex-grow-1 text-start text-break lh-sm">' . $title . '</span>';
                         if ( $current_lang === 'it' ) {
                             echo ' <i class="' . esc_attr( $icon_class ) . ' flex-shrink-0"></i>';
@@ -401,21 +361,18 @@ foreach ( $doc_plus_data as $index => $doc ):
                             $attachment_index++;
                             $title = esc_html( $att['title'] );
                             $url   = esc_url( $att['url'] );
-                            $slug  = $att['lang']['slug'];
                             $icon_class = function_exists('toroag_get_icon_class') ? toroag_get_icon_class( $url ) : 'bi-file-earmark-text';
                             $border_class = $attachment_index < $attachment_count ? ' border-bottom' : '';
                             echo '<li class="list-group-item border-0 bg-transparent px-0 py-2' . $border_class . '">';
+                            echo '<div class="d-flex align-items-start gap-2">' . toroag_secondary_document_badge( $att, $current_lang );
                             echo '<a href="' . $url . '" target="_blank" class="d-flex align-items-start gap-2 text-decoration-none">';
-                            if ( $slug !== 'italiano' ) {
-                                echo '<span class="flex-shrink-0">' . toroag_get_flag_html( $slug ) . '</span>';
-                            }
                             echo '<span class="doc-plus-link-title flex-grow-1 text-start text-break lh-sm">' . $title . '</span>';
                             if ( $current_lang === 'it' ) {
                                 echo ' <i class="' . esc_attr( $icon_class ) . ' flex-shrink-0"></i>';
                             } else {
                                 // echo ' <i class="' . esc_attr( $icon_class ) . ' flex-shrink-0"></i>';
                             }
-                            echo '</a></li>';
+                            echo '</a></div></li>';
                         }
                     echo '</ul></div></div>';
                     // Colonna immagine a destra
@@ -440,13 +397,10 @@ foreach ( $doc_plus_data as $index => $doc ):
             foreach ( $filtered as $att ) {
                 $title = esc_html( $att['title'] );
                 $url   = esc_url( $att['url'] );
-                $slug  = $att['lang']['slug'];
                 // *** MODIFICATO: aggiunta bandiera prima del titolo e icona dopo il titolo ***
                 $icon_class = function_exists('toroag_get_icon_class') ? toroag_get_icon_class( $url ) : 'bi-file-earmark-text';
-                echo "<h5 class=\"mb-0 pt-2 text-center bg-dark\" style=\"--bs-bg-opacity: .7;\"><a href=\"{$url}\" target=\"_blank\" class=\"text-white text-decoration-none\">";
-                if ( $slug !== 'italiano' ) {
-                    echo toroag_get_flag_html( $slug ) . ' ';
-                }
+                echo "<h5 class=\"mb-0 pt-2 text-center bg-dark\" style=\"--bs-bg-opacity: .7;\">";
+                echo toroag_secondary_document_badge( $att, $current_lang ) . " <a href=\"{$url}\" target=\"_blank\" class=\"text-white text-decoration-none\">";
                 echo $title;
                 if ( $current_lang === 'it' ) {
                     echo ' <i class="' . esc_attr( $icon_class ) . '"></i>';
@@ -473,15 +427,12 @@ foreach ( $doc_plus_data as $index => $doc ):
                         $attachment_index++;
                         $title = esc_html( $att['title'] );
                         $url   = esc_url( $att['url'] );
-                        $slug  = $att['lang']['slug'];
                         $border_class = $attachment_index < $attachment_count ? ' border-bottom' : '';
                         echo '<li class="list-group-item border-0 bg-transparent px-0 py-2' . $border_class . '">';
+                        echo '<div class="d-flex align-items-start gap-2">' . toroag_secondary_document_badge( $att, $current_lang );
                         echo '<a href="' . $url . '" target="_blank" class="d-flex align-items-start gap-2 text-decoration-none">';
-                        if ( $slug !== 'italiano' ) {
-                            echo '<span class="flex-shrink-0">' . toroag_get_flag_html( $slug ) . '</span>';
-                        }
                         echo '<span class="doc-plus-link-title flex-grow-1 text-break lh-sm">' . $title . '</span>';
-                        echo '</a></li>';
+                        echo '</a></div></li>';
                     }
                     echo '</ul>';
                 echo '</div>';

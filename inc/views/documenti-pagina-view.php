@@ -1,114 +1,53 @@
 <?php
-/**
- * View: documenti-pagina-view.php
- * Template compatto per documenti pagina - lista semplice senza card
- */
+/** Lista italiana o card per lingua; i documenti multilingua hanno una sola riga. */
+if (empty($documents)) return;
 
-if ( empty( $doc_plus_data ) || ! is_array( $doc_plus_data ) ) {
+if (isset($title) && trim($title) !== '') {
+    echo '<h3 class="text-start fs-4 fw-bold border-bottom ps-1 py-2 my-4">' . esc_html($title) . '</h3>';
+}
+
+$render_link = static function ($document) use ($current_lang) {
+    $icon = toroag_get_icon_class($document['url']);
+    echo '<div class="mb-2" data-secondary-document-id="' . esc_attr($document['id']) . '">';
+    if (toroag_secondary_is_multilingual($document)) {
+        echo toroag_secondary_document_badge($document, $current_lang) . ' ';
+    }
+    echo '<a href="' . esc_url($document['url']) . '" target="_blank" rel="noopener noreferrer" class="text-decoration-none">';
+    echo esc_html($document['title']) . ' <i class="' . esc_attr($icon) . '" aria-hidden="true"></i></a></div>';
+};
+
+if ($current_lang === 'it') {
+    echo '<div class="documents-list">';
+    foreach ($documents as $document) $render_link($document);
+    echo '</div>';
     return;
 }
 
-// Se è stato passato un titolo, lo mostriamo
-if ( isset( $title ) && trim( $title ) !== '' ) {
-    echo '<h3 class="text-start fs-4 fw-bold border-bottom ps-1 py-2 my-4">' . esc_html( $title ) . '</h3>';
-}
-
-// Lingua corrente
-$current_lang = defined('ICL_LANGUAGE_CODE') ? ICL_LANGUAGE_CODE : apply_filters('wpml_current_language', null);
-
-// Recuperiamo la mappa di priorità lingue
-$order_map = function_exists('toroag_get_language_order') ? toroag_get_language_order() : [];
-
-// Raccogliamo tutti gli allegati
-$all_attachments = [];
-foreach ( $doc_plus_data as $doc ) {
-    $attachments = $doc['attachments'];
-    
-    // Ordiniamo allegati secondo la priorità linguistica
-    usort( $attachments, function( $a, $b ) use ( $order_map ) {
-        $pr_a = $order_map[ $a['lang']['slug'] ] ?? 999;
-        $pr_b = $order_map[ $b['lang']['slug'] ] ?? 999;
-        return $pr_a <=> $pr_b;
-    } );
-    
-    $all_attachments = array_merge( $all_attachments, $attachments );
-}
-
-if ( empty( $all_attachments ) ) {
-    return;
-}
-
-// Se siamo in italiano, mostriamo solo i documenti italiani
-if ( $current_lang === 'it' ) {
-    $filtered_attachments = array_filter( $all_attachments, function( $att ) {
-        return $att['lang']['slug'] === 'italiano';
-    } );
-    
-    if ( ! empty( $filtered_attachments ) ) {
-        echo '<div class="documents-list">';
-        foreach ( $filtered_attachments as $att ) {
-            $doc_title = esc_html( $att['title'] );
-            $url = esc_url( $att['url'] );
-            $icon_class = function_exists('toroag_get_icon_class') ? toroag_get_icon_class( $url ) : 'bi-file-earmark-pdf';
-            
-            echo '<div class="mb-2">';
-            echo '<a href="' . $url . '" target="_blank" class="text-decoration-none">';
-            echo $doc_title . ' <i class="' . esc_attr( $icon_class ) . '"></i>';
-            echo '</a>';
-            echo '</div>';
-        }
-        echo '</div>';
+$groups = [];
+foreach ($documents as $document) {
+    $multi = toroag_secondary_is_multilingual($document);
+    $language = $document['filterable_languages'][0] ?? null;
+    // Prefisso separato per non confondere uno slug editoriale con un gruppo speciale.
+    $key = $multi ? 'multi' : ($language ? 'lang:' . $language['slug'] : 'unassigned');
+    if (!isset($groups[$key])) {
+        $groups[$key] = [
+            'label' => $multi ? __('Multilingual', 'toro-ag') : ($language ? ta_product_document_language_label($language) : ''),
+            'flag' => !$multi && $language && $language['code'] !== null ? toroag_get_flag_html($language['slug']) : '',
+            'documents' => [],
+        ];
     }
-} else {
-    // Per le altre lingue, raggruppiamo per lingua e mostriamo in card a 3 colonne
-    $by_language = [];
-    foreach ( $all_attachments as $att ) {
-        $lang_slug = $att['lang']['slug'];
-        if ( $lang_slug !== 'italiano' ) {
-            $by_language[ $lang_slug ][] = $att;
-        }
-    }
-    
-    if ( ! empty( $by_language ) ) {
-        echo '<div class="row">';
-        foreach ( $by_language as $lang_slug => $documents ) {
-            // Mappa dei nomi delle lingue in inglese
-            $lang_names = [
-                'inglese' => 'English',
-                'francese' => 'French', 
-                'spagnolo' => 'Spanish',
-                'tedesco' => 'German',
-                'portoghese' => 'Portuguese'
-            ];
-            $lang_display = $lang_names[ $lang_slug ] ?? ucfirst( $lang_slug );
-            $flag_html = function_exists('toroag_get_flag_html') ? toroag_get_flag_html( $lang_slug ) : '';
-            
-            echo '<div class="col-md-4 mb-4">';
-            echo '<div class="card shadow-sm h-100">';
-            
-            // Header con bandiera
-            echo '<div class="card-header d-flex align-items-center">';
-            echo $flag_html . ' <span class="ms-2 fw-bold">' . esc_html( $lang_display ) . '</span>';
-            echo '</div>';
-            
-            // Body con documenti
-            echo '<div class="card-body small">';
-            foreach ( $documents as $att ) {
-                $doc_title = esc_html( $att['title'] );
-                $url = esc_url( $att['url'] );
-                $icon_class = function_exists('toroag_get_icon_class') ? toroag_get_icon_class( $url ) : 'bi-file-earmark-pdf';
-                
-                echo '<div class="mb-2">';
-                echo '<a href="' . $url . '" target="_blank" class="text-decoration-none">';
-                echo $doc_title . ' <i class="' . esc_attr( $icon_class ) . '"></i>';
-                echo '</a>';
-                echo '</div>';
-            }
-            echo '</div>'; // card-body
-            echo '</div>'; // card
-            echo '</div>'; // col-md-4
-        }
-        echo '</div>'; // row
-    }
+    $groups[$key]['documents'][] = $document;
 }
-?>
+
+echo '<div class="row">';
+foreach ($groups as $group) {
+    echo '<div class="col-md-4 mb-4"><div class="card shadow-sm h-100">';
+    if ($group['label'] !== '') {
+        echo '<div class="card-header d-flex align-items-center">' . $group['flag'];
+        echo ' <span class="ms-2 fw-bold">' . esc_html($group['label']) . '</span></div>';
+    }
+    echo '<div class="card-body small">';
+    foreach ($group['documents'] as $document) $render_link($document);
+    echo '</div></div></div>';
+}
+echo '</div>';
