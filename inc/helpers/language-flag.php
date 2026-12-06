@@ -4,100 +4,64 @@
  * @subpackage Helpers.AdditionalLanguages
  */
 
+require_once __DIR__ . '/language-registry.php';
+
 if ( ! function_exists( 'toroag_get_flag_html' ) ) {
     /**
-     * Restituisce l'HTML <img> della bandiera WPML per uno slug di lingua.
-     *
-     * @param string $lang_slug  Slug usato nella tassonomia (italiano, inglese, francese, spagnolo, ecc.)
-     * @return string            HTML <img> o vuoto se non disponibile
+     * HTML della bandiera WPML o etichetta testuale. Nessun output per slug vuoto.
      */
     function toroag_get_flag_html( $lang_slug ) {
-        global $sitepress;
+        static $readable = [];
 
-        if ( empty( $sitepress ) ) {
+        $slug = toroag_normalize_language_slug( $lang_slug );
+        if ( $slug === '' ) {
             return '';
         }
 
-        // Mappa slug tassonomia → codice lingua WPML
-        $map = [
-            'italiano'  => 'it',
-            'inglese'   => 'en',
-            'francese'  => 'fr',
-            'spagnolo'  => 'es',
-            'tedesco'   => 'de',
-            'portoghese'=> 'pt',
-            'arabo'     => 'ar',
-            'polacco'   => 'pl',
-            'svedese'   => 'sv',
-            'afrikaans' => 'af',// aggiungi qui altre mappature se serve
-        ];
+        $label = toroag_get_language_label( $slug );
+        $language = toroag_get_language_registry()[ $slug ] ?? null;
 
-        if ( empty( $map[ $lang_slug ] ) ) {
-            // echo '<!-- FLAG DEBUG: slug “' . esc_html( $lang_slug ) . '” non mappato -->';
-            return '';
+        if ( $language && ( defined( 'WPML_PLUGIN_PATH' ) || defined( 'WP_PLUGIN_DIR' ) ) ) {
+            $plugin_dir = defined( 'WPML_PLUGIN_PATH' )
+                ? WPML_PLUGIN_PATH
+                : WP_PLUGIN_DIR . '/sitepress-multilingual-cms';
+            $asset = 'res/flags/' . $language['asset'];
+            $file = $plugin_dir . '/' . $asset;
+            $readable[ $file ] = $readable[ $file ] ?? ( is_file( $file ) && is_readable( $file ) );
+
+            if ( $readable[ $file ] ) {
+                $url = esc_url( plugins_url( $asset, $plugin_dir . '/sitepress.php' ) );
+                if ( $url !== '' ) {
+                    // Mantiene img.lang-flag per i consumatori attuali, inclusi quelli che lo clonano.
+                    return '<img src="' . $url . '" alt="' . esc_attr( $label ) . '" class="lang-flag" '
+                        . 'onerror="this.replaceWith(document.createTextNode(this.alt))" />';
+                }
+            }
         }
 
-        $code = $map[ $lang_slug ];
-        // SitePress::get_flag_url restituisce sempre l'URL corretto
-        $url = $sitepress->get_flag_url( $code );
-        // echo '<!-- FLAG DEBUG: slug=' . esc_html( $lang_slug )             . ' code=' . esc_html( $code )             . ' URL WPML=' . esc_url( $url ) . ' -->';
-        if ( ! $url ) {
-            // Se WPML non restituisce l’URL, usiamo il path diretto al plugin
-            $fallback = plugins_url( 'sitepress-multilingual-cms/res/flags/' . $code . '.svg' );
-            //echo '<!-- FLAG DEBUG: fallback URL=' . esc_url( $fallback ) . ' -->';
-            $url = $fallback;
-        }
-
-        return '<img src="' . esc_url( $url ) . '" ' .
-               'alt="' . esc_attr( ucfirst( $lang_slug ) ) . '" ' .
-               'class="lang-flag" />';
+        return '<span class="lang-flag-label">' . esc_html( $label ) . '</span>';
     }
 }
 
 if ( ! function_exists( 'toroag_get_language_label' ) ) {
     /**
-     * Restituisce il nome leggibile della lingua in base allo slug.
-     *
-     * @param string $lang_slug  Slug della lingua (italiano, inglese, ecc.)
-     * @return string            Nome della lingua localizzato
+     * Nome leggibile e localizzabile, con fallback sullo slug per termini legacy.
      */
     function toroag_get_language_label( $lang_slug ) {
-        $labels = [
-            'italiano'   => __( 'Italian', 'toro-ag' ),
-            'inglese'    => __( 'English', 'toro-ag' ),
-            'spagnolo'   => __( 'Spanish', 'toro-ag' ),
-            'francese'   => __( 'French',  'toro-ag' ),
-            'tedesco'    => __( 'German',  'toro-ag' ),
-            'portoghese' => __( 'Portuguese', 'toro-ag' ),
-            'arabo'      => __( 'Arabic',   'toro-ag' ),
-            'polacco'    => __( 'Polish',   'toro-ag' ),
-            'svedese'    => __( 'Swedish',  'toro-ag' ),
-            'afrikaans'  => __( 'Afrikaans','toro-ag' ),
-        ];
+        $slug = toroag_normalize_language_slug( $lang_slug );
+        $language = toroag_get_language_registry()[ $slug ] ?? null;
 
-        return isset( $labels[ $lang_slug ] )
-            ? $labels[ $lang_slug ]
-            : ucfirst( $lang_slug );
+        return $language ? translate( $language['label'], 'toro-ag' ) : ucfirst( $slug );
     }
 }
 
 if ( ! function_exists( 'toroag_get_language_order' ) ) {
     /**
-     * Restituisce l'array di prioritizzazione delle lingue aggiuntive.
-     *
      * @return array slug => priorità (int)
      */
     function toroag_get_language_order() {
-        return [
-            'inglese'    => 1,
-            'spagnolo'   => 2,
-            'francese'   => 3,
-            'tedesco'    => 4,
-            'portoghese' => 5,
-            'arabo'      => 6,
-            'polacco'    => 7,
-            'svedese'    => 8,
-            'afrikaans'  => 9,
-        ];
+        return array_map( static function ( $language ) {
+            return $language['priority'];
+        }, toroag_get_language_registry() );
     }
 }
