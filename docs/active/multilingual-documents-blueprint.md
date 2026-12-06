@@ -1,7 +1,7 @@
 # TORO AG — Documenti multilingua e lingue aggiuntive
 
 Versione: 1.1 — consolidamento documentale 06/12/2026\
-Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS; STEP 05 PASS definitivo su Docker, validato da Product Owner e regia; STOP prima dello STEP 06\
+Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS; STEP 05 PASS definitivo; STEP 06 PASS definitivo, validato dal Product Owner e dalla regia; STOP prima dello STEP 07\
 Regia: ChatGPT  
 Esecutore: Pi  
 Validazione: Product Owner
@@ -173,6 +173,8 @@ Preservare la compatibilità con il formato monolingua dei video.
 - Metadati multilingua espliciti.
 - Aggiornamento della bandiera in funzione del filtro selezionato.
 - Icona multilingua e tooltip nella vista generale.
+- Regole grafiche comuni da mantenere anche negli step successivi: nessun conteggio numerico visibile nei pulsanti (bandiere e Tutte). Il tooltip dei pulsanti usa `Lingua (n)`, ad esempio `English (2)`. Conteggi interni e nomi accessibili restano disponibili. Il tooltip del documento multilingua continua a elencare le lingue assegnate.
+- Globo `#0d6efd`, tanto nel filtro Tutte quanto accanto ai documenti multilingua.
 - Generazione dei pulsanti indipendente dalla prima immagine del documento.
 - Stato attivo e aria-pressed coerenti.
 - Aggiornamento della visibilità dei contenitori e della navigazione.
@@ -368,16 +370,25 @@ Stato: **PASS definitivo nel perimetro STEP 05**, validato da Product Owner e re
 
 ### STEP 06 — Documents
 
-Stato: TODO.
+Stato: **PASS definitivo su Docker**, validato dal Product Owner e dalla regia. Commit funzionale con i ritocchi condivisi STEP 05/06: `b784621`.
 
-Raccoglitori, layout card/grid, conteggi, filtri e navigazione.
+| File | Modifica |
+|---|---|
+| `inc/shortcodes/documenti-download.php`, `inc/helpers/product-documents.php` | Raccoglitore prodotto STEP 05 riusato con opzione distinta per mantenere in Tutte i documenti senza lingua nello storico Documents internazionale. Risoluzione, visibilità, ordinamento e dedup per ID risolto e sezione. La policy predefinita dello STEP 05 non cambia. |
+| `inc/views/documenti-download.php`, `assets/css/documenti-download.css` | Layout card/grid con una sola riga per documento, renderer di riga/tooltip STEP 05 riusato, controlli per le sole lingue presenti, conteggi e ancore. Per le righe legacy di Altra Documentazione è adattata solo la presentazione monolingua esistente; raccolta, associazioni e dedup legacy restano invariati. |
+| `assets/js/documenti-filter.js` | Unico handler per istanza Documents: selezione, bandiere, righe e sezioni, conteggio annunciato, sincronizzazione pulsanti desktop/mobile e navigazione. Rimossi gli handler inline concorrenti. |
 
-Accettazione:
+- **PASS — su `localhost:8092`:** card dalla pagina reale; grid generata dallo stesso shortcode con WordPress Docker e caricata in una fixture browser senza modificare la pagina salvata. Entrambi a 1280 e 390 px, nessun overflow orizzontale a 390 px. Inglese iniziale: **94** righe; Tutte: **267**, identiche nei due layout. Verificati tutti i filtri, conteggi, contenitori, ancore e `aria-current` a scroll concluso. Contesto IT senza filtro internazionale.
+- **PASS — Tempus Air PR/PS:** manuali una sola volta in Tutte, globo e tooltip con quattro lingue, focus da Tab e chiusura Escape. Visibili in EN/FR/DE/ES con bandiere corrispondenti; assenti negli altri filtri. Ordinamento conforme al catalogo e monolingua campionato invariato.
+- **PASS — preservazione:** smoke test delle schede Tempus STEP 05 e fixture del raccoglitore (inclusa indipendenza delle due policy senza lingua); lint PHP/JS e `git diff --check`. Snapshot SHA-256 dei record preesistenti di termini, tassonomie, assegnazioni, termmeta e traduzioni WPML invariato. Nessuna modifica alle associazioni editoriali o ai raccoglitori delle sezioni secondarie.
+- **FAIL residui:** nessuno nei controlli STEP 06 eseguiti. In console permane `grecaptcha is not defined`, noto dall'ambiente isolato e fuori perimetro.
+- **NOT TESTED:** lettori di schermo reali e matrice integrata completa. La variante grid non è stata impostata nella pagina WordPress.
 
-- Risultati coerenti con pagina prodotto.
-- Inglese selezionato inizialmente.
-- Nessun conflitto tra gestori del filtro.
-- Conteggi e contenitori coerenti.
+#### Ritocchi grafici trasversali — PASS
+
+- `assets/js/product-documents-filter.js` e `inc/views/documenti-download.php`: rimossi i numeri visibili dai pulsanti; conteggi mantenuti nel tooltip nativo (`title`, es. `English (2)`), nel nome accessibile (`aria-label`) e nei dati interni.
+- `assets/css/product-documents.css`: globo `#0d6efd` nei filtri e accanto ai documenti multilingua, senza modifiche alla logica.
+- **PASS Docker:** prodotto Tempus Air PS, archivio Tempus Air Controllers e Documents; screenshot desktop e filtro Francese a 390 px. Conteggi EN/Tutte invariati (2/7, 4/13, 94/267); su prodotto e Documents verificati anche globo del manuale e tooltip da tastiera. L'archivio campionato non aveva documenti multilingua: verificato il globo del filtro e riusata la stessa regola per il globo documento.
 
 ### STEP 07 — Sezioni documentali secondarie
 
@@ -499,7 +510,7 @@ Il blueprint non deve contenere credenziali, dump, dati personali, informazioni 
 
 - Analisi: PASS.
 - Decisioni funzionali: APPROVATE.
-- Implementazione: integrazione prodotto e tipi prodotto STEP 05 validata definitivamente su Docker; Documents e sezioni secondarie non avviati.
+- Implementazione: STEP 05 e STEP 06 PASS definitivi. Sezioni secondarie non avviate.
 - Ambiente locale primario: Docker operativo e validato dal Product Owner; XAMPP fallback conservato.
 - STEP 03: PASS, allineamento locale agli archivi consegnati completato.
 - STEP 04A: PASS in isolamento. STEP 04B: applicazione locale PASS; catalogo a zero mancanti e MU-plugin temporaneo rimosso. Anomalia HTTP nota, accettata e invariata.
@@ -547,6 +558,6 @@ File nuovi non tracciati:
 
 ### Punto di arresto e sequenza di ripresa
 
-Stop corrente: **prima dello STEP 06 (Documents)**. STEP 05 validato dal Product Owner e dalla regia; commit funzionale `78e1694`. Non ripetere ripristino o importazione STEP 04B: il MU-plugin d'importazione è rimosso e la guardia MU Docker conservata.
+Stop corrente: **prima dello STEP 07 (sezioni documentali secondarie)**. STEP 06 validato dal Product Owner e dalla regia; commit funzionale `b784621`. STEP 05 resta validato (commit `78e1694`). Non ripetere ripristino o importazione STEP 04B.
 
-**Ripresa su nuovo incarico — STEP 06:** collegare l'infrastruttura a raccolta, layout card/grid e filtri di Documents; verificare Inglese iniziale, conteggi, contenitori, navigazione e assenza di conflitti tra handler. Lo STEP 06 non è avviato; sezioni secondarie riservate allo STEP 07. Nessun merge o deploy eseguito.
+**Ripresa su nuovo incarico — STEP 07:** integrare le superfici secondarie previste dallo step, mantenendo le regole grafiche comuni in D.3 e preservando prodotto, tipi prodotto e Documents. Lo STEP 07 non è avviato. Nessun merge o deploy eseguito.
