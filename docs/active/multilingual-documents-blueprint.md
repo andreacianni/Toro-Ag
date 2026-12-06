@@ -1,7 +1,7 @@
 # TORO AG — Documenti multilingua e lingue aggiuntive
 
 Versione: 1.1 — consolidamento documentale 06/12/2026\
-Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS; STEP 05 PASS definitivo; STEP 06 PASS definitivo, validato dal Product Owner e dalla regia; STEP 07 PASS definitivo, validato dal Product Owner e dalla regia; STEP 08 PASS definitivo, validato dal Product Owner e dalla regia (33 PASS, 0 FAIL, 2 NOT TESTED); STOP prima dello STEP 09\
+Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS; STEP 05 PASS definitivo; STEP 06 PASS definitivo, validato dal Product Owner e dalla regia; STEP 07 PASS definitivo, validato dal Product Owner e dalla regia; STEP 08 PASS definitivo, validato dal Product Owner e dalla regia (33 PASS, 0 FAIL, 2 NOT TESTED); STEP 09A PASS, STOP prima del deploy funzionale\
 Regia: ChatGPT  
 Esecutore: Pi  
 Validazione: Product Owner
@@ -416,10 +416,16 @@ Il `grecaptcha is not defined` di baseline e l'esito HTTP 200 del rifiuto nonce 
 
 ### STEP 09 — Rilascio produzione
 
-Stato: **non avviato**. Solo con autorizzazione esplicita del Product Owner; seguire i gate della sezione H.
+Stato: **STEP 09A PASS, FTPS validato dal Product Owner. Deploy funzionale non avviato né autorizzato.** Per il rilascio seguire i gate della sezione H con autorizzazione separata.
 
 - **T26 — riproduzione esterna:** sul Tempus Air PR EN, selezionare **All languages**, dare il consenso pertinente e avviare un video. Attesi avvio, sorgente e lingua coerenti; in French nessun video. Eseguire solo in ambiente autorizzato che consenta il player, senza allentare l'isolamento Docker.
 - **T35 — smoke produzione:** dopo il rilascio autorizzato, verificare frontend e backend secondo la sezione H e registrare l'esito.
+
+#### STEP 09A — Preflight e trasferimento di prova
+
+- **PASS — backup e manifest:** snapshot del tema conforme alla baseline per i 13 file da sovrascrivere; nove file nuovi assenti nelle destinazioni dello snapshot. Dump del PO ripristinato in ambiente isolato, `CHECK TABLE` 84/84 OK. Manifest: 22 file del tema e MU-plugin temporaneo separato. Nessun nuovo backup e nessun trasferimento del database Docker.
+- **PASS — FTPS:** verifica SHA-256 contro il certificato attendibile in FileZilla per l'endpoint configurato, con canali di controllo e dati cifrati; destinazione del tema confermata. `dummy.txt` assente prima dell'upload, poi verificato byte per byte e lasciato sul server per il controllo del PO. Nessun altro upload, cancellazione remota o deploy funzionale.
+- `.env.ftp` è l'unica configurazione autorizzata; rimane privata ed esclusa da Git. Rimossi i profili locali obsoleti e l'automazione LiveSync, preservando le altre impostazioni VS Code. Dettagli infrastrutturali e prove private fuori dal repository.
 
 ### STEP 10 — Chiusura
 
@@ -469,7 +475,7 @@ Registrare esiti PASS / FAIL / NOT TESTED con evidenze sintetiche.
 | T32 | URL e autorizzazioni invariati | PASS | Nuova: URL PDF Tempus identici tra prodotto e Documents, entrambi 200 `application/pdf`; modifica anonima rinviata al login. Precedente 04B: capability e rifiuti effettivi. |
 | T33 | Integrità dei termini e delle assegnazioni preesistenti | PASS | Nuova: 5/5 hash dei record pre-import identici, escluse solo le 11 aggiunte approvate; inventario 04B identico, snapshot prima/dopo STEP 08 invariato. |
 | T34 | Backup e rollback verificati | PASS | Precedente 04B: stesso backup con hash verificato, ripristino offline e 84/84 `CHECK TABLE` OK. Nessun nuovo backup, rollback su ambiente attivo o prova in produzione. |
-| T35 | Smoke test produzione | NOT TESTED | Riservato allo STEP 09, previa autorizzazione. Nessun accesso alla produzione. |
+| T35 | Smoke test produzione | NOT TESTED | Riservato al rilascio autorizzato STEP 09. La prova FTPS STEP 09A non è uno smoke frontend/backend. |
 
 Non dichiarare PASS per test non eseguiti.
 
@@ -479,7 +485,8 @@ Non dichiarare PASS per test non eseguiti.
 - Inventario dei termini live prima della creazione dei mancanti.
 - Backup preventivo dei file e del database.
 - Simulazione e creazione controllata dei termini mancanti via Strumenti WordPress, senza WP-CLI in produzione, secondo lo STEP 04B.
-- Rilascio dei soli file del tema necessari tramite configurazione FTP corrente e, previa autorizzazione, del singolo MU-plugin temporaneo. Rimozione del MU-plugin dopo verifica.
+- Rilascio dei soli file del tema nel manifest approvato. Usare esclusivamente `.env.ftp`, privato ed escluso da Git: FTPS esplicito con impronta SHA-256 confrontata prima dell'autenticazione con quella attendibile in FileZilla per l'endpoint esatto e canale dati cifrato. Se la verifica fallisce, fermarsi. Nessun fallback in chiaro, modifica globale della fiducia TLS o automatismo FTP/SFTP/LiveSync.
+- Previa autorizzazione, trasferire separatamente il singolo MU-plugin temporaneo. Rimuoverlo dopo verifica.
 - Nessuna cancellazione automatica di file remoti.
 - Invalidazione delle cache pertinenti.
 - Verifica frontend e backend.
@@ -520,11 +527,11 @@ Il blueprint non deve contenere credenziali, dump, dati personali, informazioni 
 
 - Analisi: PASS.
 - Decisioni funzionali: APPROVATE.
-- Implementazione: STEP 05 e STEP 06 PASS definitivi. Sezioni secondarie non avviate.
+- Implementazione: STEP 05, STEP 06 e STEP 07 PASS definitivi; STEP 08 validato.
 - Ambiente locale primario: Docker operativo e validato dal Product Owner; XAMPP fallback conservato.
 - STEP 03: PASS, allineamento locale agli archivi consegnati completato.
 - STEP 04A: PASS in isolamento. STEP 04B: applicazione locale PASS; catalogo a zero mancanti e MU-plugin temporaneo rimosso. Anomalia HTTP nota, accettata e invariata.
-- Produzione: nessun intervento né nuova verifica di accesso; nessuna sincronizzazione locale/live implicita.
+- Produzione: solo prova FTPS STEP 09A con `dummy.txt`, validata dal Product Owner; nessuna sincronizzazione locale/live né modifica funzionale.
 - Rilascio: NON AUTORIZZATO.
 
 ### Diario operativo
@@ -568,8 +575,8 @@ File nuovi non tracciati:
 
 ### Punto di arresto e sequenza di ripresa
 
-Stop corrente: **dopo il PASS definitivo dello STEP 08 e prima dello STEP 09**. Nessun merge, deploy o accesso alla produzione.
+Stop corrente: **dopo il PASS STEP 09A, prima del deploy funzionale**. Nessun merge o rilascio funzionale. `dummy.txt` resta sul server; eventuale rimozione solo su incarico esplicito.
 
-**Ripresa su nuovo incarico — STEP 09:** attendere autorizzazione esplicita del Product Owner; seguire la strategia di rilascio della sezione H e completare T26 e T35. STEP 09 non avviato.
+**Ripresa su nuovo incarico — STEP 09:** attendere autorizzazione esplicita del Product Owner; seguire i gate della sezione H e completare T26 e T35. Nessun nuovo test di trasferimento implicito.
 
 STEP 06 resta validato dal Product Owner e dalla regia (commit funzionale `b784621`); STEP 05 resta validato (`78e1694`). Non ripetere ripristino o importazione STEP 04B.

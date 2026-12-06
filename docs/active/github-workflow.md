@@ -62,7 +62,8 @@ Punto di arresto:
 - Non includere i nove funzionali protetti o altri WIP in un commit documentale. Verificarne SHA-256 prima/dopo secondo il blueprint e il manifest privato.
 - Controllare nomi e contenuto del diff staged; non limitarsi al numero dei file. Se staging non vuoto prima del task, non alterarlo automaticamente.
 - Una review positiva dei documenti non autorizza commit, push, merge o deploy. Le impostazioni di protezione di `main` non sono presunte né verificate in questo incarico.
-- Pubblicazione su GitHub e deploy WordPress sono distinti: documentazione, AGENTS/README/guide, configurazioni locali, dump, log e archivi non fanno parte del pacchetto di rilascio del tema. Un futuro deploy usa solo la lista di file funzionali approvata, non tutta la directory locale né un vecchio automatismo Git/FTP.
+- Pubblicazione su GitHub e deploy WordPress sono distinti: documentazione, AGENTS/README/guide, configurazioni locali, dump, log e archivi non fanno parte del pacchetto di rilascio del tema. Trasferire solo la lista di file funzionali approvata, mai tutta la directory locale o tramite automatismi di sincronizzazione.
+- Per il deploy autorizzato usare soltanto `.env.ftp`, privato ed escluso da Git. FTPS esplicito con impronta SHA-256 verificata prima dell'autenticazione contro il certificato attendibile in FileZilla per l'endpoint esatto; canale dati cifrato. Nessun fallback in chiaro o modifica globale della fiducia TLS. Credenziali, indirizzi infrastrutturali e impronte non entrano in Git, documenti o log condivisi.
 
 Gli storici già tracciati restano tali finché il Product Owner non autorizza una scelta separata. Non cancellarli, spostarli, rimuoverli dall'indice o riscrivere la storia per applicare la nuova allowlist in automatico. Se emergono segreti già pubblicati, fermarsi e avviare un incarico di sicurezza dedicato; aggiungere una regola ignore non è una bonifica.
 

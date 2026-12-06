@@ -58,7 +58,7 @@ Procedure e verifiche: [backup, ripristino e isolamento](backup-restore-isolatio
 - Documentazione e funzionali vanno revisionati e pubblicati separatamente. Non includere WIP funzionale in un commit documentale.
 - Commit, push, merge e deploy richiedono l'autorizzazione prevista dall'incarico; non sono una chiusura automatica. La pubblicazione documentale non autorizza operazioni sui file funzionali.
 - Nessun reset, stash, clean, force push, cancellazione remota o deploy implicito. Rilascio produzione soltanto dopo collaudo e approvazione separata.
-- Vecchie configurazioni FTP/SFTP/LiveSync sono materiale locale da verificare, non una procedura attiva. Non aprire connessioni per provarle nel task documentale.
+- `.env.ftp` è l'unica configurazione di deploy autorizzata. Resta locale, privata ed esclusa da Git. Usare solo FTPS esplicito, con impronta SHA-256 del certificato confrontata prima dell'autenticazione con quella attendibile in FileZilla per lo stesso endpoint, e canale dati cifrato. Se il confronto non riesce, fermarsi: niente fallback in chiaro o modifica globale della fiducia TLS. Non usare profili FTP/SFTP/LiveSync obsoleti o upload automatici.
 
 ## Build e attività escluse
 
