@@ -1,7 +1,7 @@
 # TORO AG — Documenti multilingua e lingue aggiuntive
 
 Versione: 1.1 — consolidamento documentale 06/12/2026\
-Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS, zero mancanti; STOP prima dello STEP 05\
+Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS; STEP 05 PASS definitivo su Docker, validato da Product Owner e regia; STOP prima dello STEP 06\
 Regia: ChatGPT  
 Esecutore: Pi  
 Validazione: Product Owner
@@ -232,7 +232,7 @@ Evidenze acquisite nel ripristino e nel successivo adeguamento della policy stat
 - Tema child montato direttamente, in sola lettura nel container, dallo stesso repository: nessun secondo working tree. Junction XAMPP conservata, senza migrazione del fallback.
 - Email, webhook, cron, comunicazioni operative esterne e accessi alla produzione bloccati. Allowlist browser limitata ai CSS/JS/font necessari; font Divi serviti localmente. Nessuna apertura Internet generale per PHP, CLI o DB.
 - Frontend, wp-admin autenticato, permalink e media verificati. PDF orfano preesistente: eccezione approvata; attachment non corretti né eliminati.
-- Caso Tempus rappresentativo nel DB: quattro lingue assegnate al documento. Persistono i limiti dei consumatori monolingua, da risolvere negli STEP 05/06; non sono un PASS funzionale multilingua.
+- Caso Tempus rappresentativo nel DB: quattro lingue assegnate al documento. Al ripristino i consumatori erano ancora monolingua; le evidenze dell'integrazione prodotto sono nello STEP 05. Documents resta nello STEP 06.
 - Inglese iniziale PASS nelle pagine inglesi Documents e prodotto. La matrice finale della feature non è automaticamente promossa da questi test preliminari.
 - Archivi originali e nove file funzionali verificati SHA-256; nessun import delle lingue aggiuntive, nessuna installazione del relativo MU-plugin.
 
@@ -349,15 +349,22 @@ Procedura a gate separati:
 
 ### STEP 05 — Prodotto e tipi prodotto
 
-Stato: TODO.
+Stato: **PASS definitivo nel perimetro STEP 05**, validato da Product Owner e regia su Docker. Commit funzionale separato: `78e1694`. Non estendere questo esito a Documents, sezioni secondarie o collaudo integrato.
 
-Raccolta, rendering, filtri e disponibilità.
+| File | Modifica |
+|---|---|
+| `inc/helpers/product-documents.php` | Raccolta comune Pods/WPML per prodotto e tipo, verifica allegato e record multilingua condiviso; dedup per ID risolto e per sezione, senza unire traduzioni. |
+| `inc/classes/ToroLayoutManager.php` | Disponibilità derivata dalla stessa raccolta del renderer; inclusi prodotti con soli documenti. Esito documenti non tratto dalla cache persistente dei layout. |
+| `inc/shortcodes/scheda-prodotto-dettaglio.php`, `inc/views/layouts/partials/sidebar-content.php` | Una riga per documento, metadati distinti, bandiere e globo con tooltip collegato tramite `aria-describedby`; rendering e attivazione dei controlli confinati alle due superfici. |
+| `assets/js/product-documents-filter.js`, `assets/css/product-documents.css` | Filtri per slug esatti, conteggi documentali, visibilità di righe e sezioni, stato `aria-pressed` e tooltip con focus e chiusura Escape; video ancora monolingua. |
+| `tests/product-documents.php` | Fixture del raccoglitore: risoluzione e dedup, stesso URL su ID distinti, separazione sezioni, contesti, legacy, errori, assenza lingua e fallback tipo prodotto. |
 
-Accettazione:
-
-- Caso Tempus funzionante in tutte le lingue assegnate.
-- Una sola occorrenza in Tutte.
-- Video senza regressioni.
+- **PASS — prodotto:** Tempus Air PR EN: manuale presente in EN/FR/DE/ES, bandiera corrispondente; una sola occorrenza con globo in Tutte. Tooltip con quattro lingue, raggiungibile con Tab e chiudibile con Escape. Verificato anche filtro FR a 390 px. Air PS EN: manuale escluso dal filtro Russo quando disponibile per altri documenti.
+- **PASS — filtri e tipi prodotto:** conteggi pari alle righe visibili, stato attivo e sezioni vuote coerenti; Inglese iniziale su prodotto e tipo EN. Tipo Tempus Air EN: esercitati tutti i filtri e Tutte; tipo e prodotto IT mostrano i documenti del contesto IT e non espongono il filtro internazionale. I casi misti e senza lingua sono coperti dalle fixture; senza lingua nel tipo resta ammesso nella vista Tutte.
+- **PASS — regressioni campionate:** scheda monolingua con bandiera, tre video Tempus Air PR con stessi URL/lingue della baseline e visibilità verificata al cambio filtro. Snapshot SHA-256 dei record preesistenti di termini, tassonomie, assegnazioni, termmeta e traduzioni WPML invariato. Lint PHP/JS e fixture (8 nuovi controlli e 27 verifiche condivise) PASS.
+- **Divergenza visiva risolta:** la verifica iniziale del Product Owner era sull'ambiente locale errato, non sul Docker di riferimento. Su Docker, nuova verifica di Tempus Air PS: manuale presente in EN/FR/DE/ES con bandiere corrispondenti e globo in Tutte; RU e AL disponibili per gli altri documenti e non per il manuale; ordine EN → FR → RU → DE → ES → AL → Tutte. Nessuna correzione a codice, termini o associazioni necessaria.
+- **FAIL residui nello STEP 05:** nessuno nei controlli eseguiti. In console permane `grecaptcha is not defined`, già noto dal ripristino isolato e fuori perimetro.
+- **NOT TESTED:** riproduzione video esterna (isolamento), lettori di schermo reali e matrice completa su tutte le pagine. Nessuna modifica a Documents, sezioni secondarie, termini o plugin; evidenze browser conservate in locale.
 
 ### STEP 06 — Documents
 
@@ -492,7 +499,7 @@ Il blueprint non deve contenere credenziali, dump, dati personali, informazioni 
 
 - Analisi: PASS.
 - Decisioni funzionali: APPROVATE.
-- Implementazione: STEP 04A e strumento STEP 04B verificati in isolamento; integrazione NON AVVIATA.
+- Implementazione: integrazione prodotto e tipi prodotto STEP 05 validata definitivamente su Docker; Documents e sezioni secondarie non avviati.
 - Ambiente locale primario: Docker operativo e validato dal Product Owner; XAMPP fallback conservato.
 - STEP 03: PASS, allineamento locale agli archivi consegnati completato.
 - STEP 04A: PASS in isolamento. STEP 04B: applicazione locale PASS; catalogo a zero mancanti e MU-plugin temporaneo rimosso. Anomalia HTTP nota, accettata e invariata.
@@ -540,8 +547,6 @@ File nuovi non tracciati:
 
 ### Punto di arresto e sequenza di ripresa
 
-Stop corrente: **prima dello STEP 05**. STEP 03 e applicazione locale STEP 04B completati; non ripetere ripristino o importazione. MU-plugin d'importazione rimosso; guardia MU Docker conservata. Raccoglitori, renderer e filtri non toccati.
+Stop corrente: **prima dello STEP 06 (Documents)**. STEP 05 validato dal Product Owner e dalla regia; commit funzionale `78e1694`. Non ripetere ripristino o importazione STEP 04B: il MU-plugin d'importazione è rimosso e la guardia MU Docker conservata.
 
-La regia ha validato STEP 04A/04B. I nove file validati sono nel commit funzionale separato `6c8dd7a`.
-
-**Ripresa su nuovo incarico:** STEP 05 — prodotto e tipi prodotto. Collegare l'infrastruttura ai consumatori di questo perimetro e verificare Tempus, vista «Tutte le lingue» e regressioni video secondo i criteri dello step. Lo STEP 05 non è avviato; Documents e sezioni secondarie restano negli STEP 06/07. Nessun merge o deploy autorizzato.
+**Ripresa su nuovo incarico — STEP 06:** collegare l'infrastruttura a raccolta, layout card/grid e filtri di Documents; verificare Inglese iniziale, conteggi, contenitori, navigazione e assenza di conflitti tra handler. Lo STEP 06 non è avviato; sezioni secondarie riservate allo STEP 07. Nessun merge o deploy eseguito.
