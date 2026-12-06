@@ -1,7 +1,7 @@
 # TORO AG — Documenti multilingua e lingue aggiuntive
 
 Versione: 1.1 — consolidamento documentale 06/12/2026\
-Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS; STEP 05 PASS definitivo; STEP 06 PASS definitivo, validato dal Product Owner e dalla regia; STEP 07 PASS definitivo, validato dal Product Owner e dalla regia; STOP prima dello STEP 08\
+Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS; STEP 05 PASS definitivo; STEP 06 PASS definitivo, validato dal Product Owner e dalla regia; STEP 07 PASS definitivo, validato dal Product Owner e dalla regia; STEP 08 PASS definitivo, validato dal Product Owner e dalla regia (33 PASS, 0 FAIL, 2 NOT TESTED); STOP prima dello STEP 09\
 Regia: ChatGPT  
 Esecutore: Pi  
 Validazione: Product Owner
@@ -408,15 +408,18 @@ URL QA sul Docker locale:
 
 ### STEP 08 — Collaudo integrato
 
-Stato: TODO.
+Stato: **PASS definitivo — validato dal Product Owner e dalla regia: 33 PASS, 0 FAIL, 2 NOT TESTED.** Collaudo su Docker `http://localhost:8092`, riferimento `ba1b69a`. T28 PASS per verifica del Product Owner. T26 e T35 non eseguiti, riservati allo STEP 09. Nessuna anomalia bloccante nei test eseguiti. Nessuna modifica funzionale, merge, deploy o accesso alla produzione.
 
-Eseguire la matrice di test. Correggere esclusivamente problemi pertinenti allo scope.
+Evidenze nuove: Edge 1280/390 px e audit Docker in sola lettura. Riutilizzate le evidenze approvate per importazione, ripristino/verifica backup e grid; nessuna ripetizione di queste operazioni. Termini e assegnazioni non modificati. Evidenze dettagliate fuori dal repository.
+
+Il `grecaptcha is not defined` di baseline e l'esito HTTP 200 del rifiuto nonce STEP 04B (rifiuto effettivo, già accettato) restano fuori perimetro.
 
 ### STEP 09 — Rilascio produzione
 
-Stato: TODO.
+Stato: **non avviato**. Solo con autorizzazione esplicita del Product Owner; seguire i gate della sezione H.
 
-Solo dopo PASS locale e autorizzazione esplicita del Product Owner.
+- **T26 — riproduzione esterna:** sul Tempus Air PR EN, selezionare **All languages**, dare il consenso pertinente e avviare un video. Attesi avvio, sorgente e lingua coerenti; in French nessun video. Eseguire solo in ambiente autorizzato che consenta il player, senza allentare l'isolamento Docker.
+- **T35 — smoke produzione:** dopo il rilascio autorizzato, verificare frontend e backend secondo la sezione H e registrare l'esito.
 
 ### STEP 10 — Chiusura
 
@@ -428,43 +431,45 @@ Merge su main, push, verifica conclusiva e aggiornamento documentazione.
 
 Registrare esiti PASS / FAIL / NOT TESTED con evidenze sintetiche.
 
-| ID | Test | Stato |
-|---|---|---|
-| T01 | Catalogo: 21 lingue richieste disponibili | TODO |
-| T02 | Afrikaans e termini legacy preservati | TODO |
-| T03 | Importazione idempotente | TODO |
-| T04 | Bandiere semanticamente corrette | TODO |
-| T05 | Fallback testuale funzionante | TODO |
-| T06 | Manuale Tempus presente nei quattro filtri assegnati | TODO |
-| T07 | Manuale assente dai filtri non assegnati | TODO |
-| T08 | Una sola occorrenza in Tutte le lingue | TODO |
-| T09 | Globo e tooltip con elenco completo delle lingue | TODO |
-| T10 | Bandiera coerente con il filtro attivo | TODO |
-| T11 | Documenti monolingua senza regressioni | TODO |
-| T12 | Italiano + lingue estere nei rispettivi contesti | TODO |
-| T13 | Documenti senza lingua: visibilità preesistente preservata | TODO |
-| T14 | Documento condiviso tra prodotti distinti | TODO |
-| T15 | Deduplicazione entro prodotto e sezione | TODO |
-| T16 | Record distinti con titolo o URL identico preservati | TODO |
-| T17 | Inglese iniziale nella pagina prodotto | TODO |
-| T18 | Inglese iniziale in Documents | TODO |
-| T19 | Layout card | TODO |
-| T20 | Layout grid | TODO |
-| T21 | Conteggi e navigazione | TODO |
-| T22 | Tipi prodotto e controlli disponibilità | TODO |
-| T23 | Brochure | TODO |
-| T24 | Doc-plus | TODO |
-| T25 | Documenti di pagina | TODO |
-| T26 | Video senza regressioni | TODO |
-| T27 | WPML: traduzioni e fallback | TODO |
-| T28 | Pods: selezione multipla e salvataggio | TODO |
-| T29 | Tastiera, tooltip e nome accessibile | TODO |
-| T30 | Desktop e mobile | TODO |
-| T31 | Nessun nuovo errore PHP o JS | TODO |
-| T32 | URL e autorizzazioni invariati | TODO |
-| T33 | Integrità dei termini e delle assegnazioni preesistenti | TODO |
-| T34 | Backup e rollback verificati | TODO |
-| T35 | Smoke test produzione | TODO |
+**Nuova** = controllo STEP 08; **precedente** = evidenza validata, non rieseguita.
+
+| ID | Test | Stato | Evidenza |
+|---|---|---|---|
+| T01 | Catalogo: 21 lingue richieste disponibili | PASS | Nuova: 22/22 slug del registro presenti. Precedente 04B: autocompletamento degli 11 nuovi. |
+| T02 | Afrikaans e termini legacy preservati | PASS | Nuova: Afrikaans mantiene ID 207; inventario 04B e hash dei record originali coincidono. |
+| T03 | Importazione idempotente | PASS | Nuova: piano in lettura con 22 riusi, 0 mancanti e suite replay. Precedente 04B: applicazione singola e simulazione successiva a zero mancanti. |
+| T04 | Bandiere semanticamente corrette | PASS | Precedente 04A: ispezione 22 SVG. Nuova: 22 asset risolti su Docker, fixture mapping PT/PL/ZA PASS. |
+| T05 | Fallback testuale funzionante | PASS | Nuova: blocco di `en.svg` in Edge, testo `English` su riga e pulsante clonato; fixture aggiuntive per asset assente e lingua legacy. |
+| T06 | Manuale Tempus presente nei quattro filtri assegnati | PASS | Nuova: PR/PS in EN, FR, DE, ES, sia prodotto sia Documents. |
+| T07 | Manuale assente dai filtri non assegnati | PASS | Nuova: PS assente in RU/AL; entrambi assenti anche negli altri filtri non assegnati di Documents. |
+| T08 | Una sola occorrenza in Tutte le lingue | PASS | Nuova: una riga per ciascun manuale in Documents e nel rispettivo prodotto. |
+| T09 | Globo e tooltip con elenco completo delle lingue | PASS | Nuova: globo `#0d6efd`, elenco EN/FR/DE/ES nei tre casi provati (PR, PS, Documents). |
+| T10 | Bandiera coerente con il filtro attivo | PASS | Nuova: SVG EN/FR/DE/ES corretti per entrambi i manuali; globo in Tutte. |
+| T11 | Documenti monolingua senza regressioni | PASS | Nuova: riga 6563 in Documents conserva `en.svg` in Tutte; precedente 05/06: campioni monolingua. |
+| T12 | Italiano + lingue estere nei rispettivi contesti | PASS | Nuova: fixture PHP e fixture WordPress Docker senza scritture, record misto in IT/EN con liste filtrabili distinte. |
+| T13 | Documenti senza lingua: visibilità preesistente preservata | PASS | Nuova: fixture prodotto/tipo/Documents e secondarie (internazionale ammesso dove previsto, esclusione dagli altri filtri). |
+| T14 | Documento condiviso tra prodotti distinti | PASS | Nuova: 17 ID in più schede prodotto distinte in Documents, non deduplicati globalmente. |
+| T15 | Deduplicazione entro prodotto e sezione | PASS | Nuova: fixture alias WPML risolti allo stesso ID; sezioni indipendenti; riscontro sui manuali reali. |
+| T16 | Record distinti con titolo o URL identico preservati | PASS | Nuova: fixture condivise e secondarie con ID distinti e titolo/URL uguale non fusi. |
+| T17 | Inglese iniziale nella pagina prodotto | PASS | Nuova: PR e PS EN con Inglese attivo al caricamento. |
+| T18 | Inglese iniziale in Documents | PASS | Nuova: Inglese attivo al caricamento, 94 righe. |
+| T19 | Layout card | PASS | Nuova: pagina reale Documents, tutti i filtri esercitati. |
+| T20 | Layout grid | PASS | Precedente 06: shortcode Docker in fixture, 1280/390 px e parità 94/267; file del layout e filtri invariati. Layout salvato nella pagina non testato. |
+| T21 | Conteggi e navigazione | PASS | Nuova: conteggi corrispondenti alle righe in ogni filtro, titolo/nome accessibile e ancora desktop con `aria-current`; sidebar nascosta come previsto a 390 px. Precedente 06: grid. |
+| T22 | Tipi prodotto e controlli disponibilità | PASS | Nuova: tipo Tempus EN 4/13 (EN/Tutte), archivio IT HTTP 200; fixture per fallback, sola presenza di documenti e visibilità. Precedente 05: tutti i filtri e contenitori. |
+| T23 | Brochure | PASS | Precedente 07 validato dal PO: pagine IT/EN e fixture card/list. Nuova: pagine HTTP 200 e fixture ricalcolata senza assegnazioni reali. |
+| T24 | Doc-plus | PASS | Precedente 07 validato dal PO: layout, pagina/coltura. Nuova: pagina coltura HTTP 200 e fixture Docker rigenerata. |
+| T25 | Documenti di pagina | PASS | Precedente 07 validato dal PO: lista IT e card EN. Nuova: coppia IT/EN HTTP 200, fallback WPML e fixture Docker IT/EN. |
+| T26 | Video senza regressioni | NOT TESTED | PASS parziale nuovo: tre sorgenti nel markup di consenso e visibilità per lingua, French senza video; precedente 05: confronto URL/lingue. Riproduzione esterna non provata per isolamento; riservata allo STEP 09. |
+| T27 | WPML: traduzioni e fallback | PASS | Nuova: corrispondenze IT↔EN per prodotto e pagina, Sub-Surface EN senza meta documenti propria e documenti dal fallback IT; fixture risoluzione e dedup. |
+| T28 | Pods: selezione multipla e salvataggio | PASS | Verifica del Product Owner: salvataggio e persistenza delle associazioni multilingua Pods confermati. |
+| T29 | Tastiera, tooltip e nome accessibile | PASS | Nuova: Tab, `Esc`, `aria-describedby`, nome nell'albero accessibile; precedente 07 su superfici secondarie. Lettore di schermo reale non provato. |
+| T30 | Desktop e mobile | PASS | Nuova: Edge 1280/390 px, card Documents senza overflow a 390 px, filtri e tooltip. Precedenti 05/06/07: prodotto, grid e secondarie alle stesse larghezze. |
+| T31 | Nessun nuovo errore PHP o JS | PASS | Nuova: nessun nuovo errore PHP nei log campionati o errore asset documentale; solo `grecaptcha is not defined` già noto in JS. |
+| T32 | URL e autorizzazioni invariati | PASS | Nuova: URL PDF Tempus identici tra prodotto e Documents, entrambi 200 `application/pdf`; modifica anonima rinviata al login. Precedente 04B: capability e rifiuti effettivi. |
+| T33 | Integrità dei termini e delle assegnazioni preesistenti | PASS | Nuova: 5/5 hash dei record pre-import identici, escluse solo le 11 aggiunte approvate; inventario 04B identico, snapshot prima/dopo STEP 08 invariato. |
+| T34 | Backup e rollback verificati | PASS | Precedente 04B: stesso backup con hash verificato, ripristino offline e 84/84 `CHECK TABLE` OK. Nessun nuovo backup, rollback su ambiente attivo o prova in produzione. |
+| T35 | Smoke test produzione | NOT TESTED | Riservato allo STEP 09, previa autorizzazione. Nessun accesso alla produzione. |
 
 Non dichiarare PASS per test non eseguiti.
 
@@ -563,8 +568,8 @@ File nuovi non tracciati:
 
 ### Punto di arresto e sequenza di ripresa
 
-Stop corrente: **dopo il PASS definitivo dello STEP 07 e prima dello STEP 08**. Nessun merge o deploy.
+Stop corrente: **dopo il PASS definitivo dello STEP 08 e prima dello STEP 09**. Nessun merge, deploy o accesso alla produzione.
 
-**Ripresa su nuovo incarico — STEP 08:** eseguire la matrice di accettazione della sezione G su Docker `http://localhost:8092`; registrare gli esiti e correggere solo problemi nel perimetro. STEP 08 non avviato.
+**Ripresa su nuovo incarico — STEP 09:** attendere autorizzazione esplicita del Product Owner; seguire la strategia di rilascio della sezione H e completare T26 e T35. STEP 09 non avviato.
 
 STEP 06 resta validato dal Product Owner e dalla regia (commit funzionale `b784621`); STEP 05 resta validato (`78e1694`). Non ripetere ripristino o importazione STEP 04B.
