@@ -1,7 +1,7 @@
 # TORO AG — Documenti multilingua e lingue aggiuntive
 
-Versione: 1.0  
-Stato: APPROVATO — STEP 04A e 04B PASS in isolamento; collaudo WordPress non eseguito\
+Versione: 1.1 — consolidamento documentale 06/12/2026\
+Stato: APPROVATO — STEP 03 PASS; Docker validato dal Product Owner; STEP 04A/04B PASS in isolamento; collaudo WordPress dell'infrastruttura multilingua DA ESEGUIRE\
 Regia: ChatGPT  
 Esecutore: Pi  
 Validazione: Product Owner
@@ -220,39 +220,25 @@ Non modificare copie legacy degli helper. Non ripetere la discovery generale gi�
 
 ## E. Ambiente operativo
 
-- Ambiente WordPress locale funzionante su XAMPP.
-- Tema child collegato al repository Git.
-- WP-CLI disponibile in locale, non disponibile in produzione.
-- Stessa procedura tramite interfaccia WordPress temporanea nei due ambienti; CLI facoltativa in locale.
-- Sviluppo e collaudo in locale.
-- Nessuno staging remoto necessario.
-- Chiusura 04/12/2026: produzione non raggiungibile via HTTP e FTP dal contesto operativo; archivi di produzione non disponibili.
+Stato: **Docker operativo e validato dal Product Owner; STEP 03 PASS.** XAMPP resta conservato come fallback, non come ambiente primario né come copia nuovamente allineata.
 
-Stato ambiente locale: UPDATE REQUIRED.
+Fonti normative: [Project Card](project-card.md), [operazioni Docker](docker-operations.md), [backup/ripristino/isolamento](backup-restore-isolation.md). Fonte delle verifiche: `RESTORE-VALIDATION.md` nello stack locale esterno al repository; evidenze grezze e archivi restano privati.
 
-Verifiche già acquisite:
+Evidenze acquisite nel ripristino e nel successivo adeguamento della policy statica, non rieseguite nel presente consolidamento:
 
-- WordPress locale e produzione della stessa versione secondo il report preliminare.
-- Divi locale da allineare alla versione produzione.
-- WPML locale da allineare alla versione produzione.
-- Versione Pods produzione ancora da confermare.
-- Tassonomia locale non traducibile in WPML.
-- Divergenze significative nei termini e nelle assegnazioni documentali.
-- Caso Tempus multilingua non ancora rappresentativo in locale.
-- Filtro Inglese iniziale già verificato nelle due superfici principali.
+- WordPress ripristinato direttamente su storage Linux; configurazione locale indipendente dall'hosting. Versioni e procedure sono nella Project Card e nel runbook, senza duplicarle qui.
+- Database dedicato MySQL con `lower_case_table_names=0` impostato prima dell'inizializzazione; integrità delle 84 tabelle, inclusi i nomi case-sensitive, verificata.
+- GUID, termini, assegnazioni, relazioni Pods/WPML e conteggi dei contenuti preservati. URL locali aggiornati con simulazione preventiva e strumenti compatibili con dati serializzati, escludendo i GUID.
+- Tema child montato direttamente, in sola lettura nel container, dallo stesso repository: nessun secondo working tree. Junction XAMPP conservata, senza migrazione del fallback.
+- Email, webhook, cron, comunicazioni operative esterne e accessi alla produzione bloccati. Allowlist browser limitata ai CSS/JS/font necessari; font Divi serviti localmente. Nessuna apertura Internet generale per PHP, CLI o DB.
+- Frontend, wp-admin autenticato, permalink e media verificati. PDF orfano preesistente: eccezione approvata; attachment non corretti né eliminati.
+- Caso Tempus rappresentativo nel DB: quattro lingue assegnate al documento. Persistono i limiti dei consumatori monolingua, da risolvere negli STEP 05/06; non sono un PASS funzionale multilingua.
+- Inglese iniziale PASS nelle pagine inglesi Documents e prodotto. La matrice finale della feature non è automaticamente promossa da questi test preliminari.
+- Archivi originali e nove file funzionali verificati SHA-256; nessun import delle lingue aggiuntive, nessuna installazione del relativo MU-plugin.
 
-Strategia approvata:
+**Distinzione obbligatoria:** il collaudo dell'ambiente Docker e il bootstrap ordinario WordPress sono PASS; il collaudo WordPress dell'infrastruttura multilingua STEP 04A/04B (pagina import, capability/nonce, lock reale e simulazione) è ancora DA ESEGUIRE. La guardia MU di isolamento già installata non è il MU-plugin d'importazione.
 
-- Ottenere dump completo del database e archivio dei file della produzione.
-- Conservare gli archivi esclusivamente fuori dal repository.
-- Effettuare backup ripristinabile del sito locale.
-- Aggiornare l'installazione locale preservando configurazione e collegamento del tema al repository.
-- Isolare email, webhook, cron e integrazioni esterne prima di avviare la copia.
-- Gestire gli URL con strumenti compatibili con i dati serializzati.
-- Ripetere i test preliminari.
-- Aggiornare la Project Card dopo l'effettivo allineamento.
-
-Non avviare l'integrazione prima della validazione dell'ambiente. Eccezione autorizzata: infrastruttura STEP 04A e preparazione dello strumento STEP 04B, verificabili in isolamento, senza scritture WordPress.
+WP-CLI resta facoltativo per l'import locale; la procedura amministrativa temporanea rimane quella prevista dal progetto. Nessuna nuova verifica di disponibilità della produzione è stata effettuata. Il punto di ripresa e le autorizzazioni separate restano invariati.
 
 ## F. Roadmap
 
@@ -264,7 +250,7 @@ Analisi tecniche già eseguite. Decisioni funzionali approvate.
 
 ### STEP 01 — Verifica ambiente locale
 
-Stato: concluso con esito UPDATE REQUIRED.
+Stato storico: concluso con esito UPDATE REQUIRED; requisito di allineamento ora soddisfatto dallo STEP 03 PASS.
 
 ### STEP 02 — Blueprint e coordinamento GitHub
 
@@ -274,7 +260,7 @@ Blueprint pubblicato sul branch `feature/multilingual-documents` (`eb22615`). Ju
 
 ### STEP 03 — Allineamento ambiente locale
 
-Stato: BLOCKED. Alla chiusura del 04/12/2026, timeout sulla richiesta HTTP al sito pubblico e sulla connessione TCP all'endpoint FTP configurato; autenticazione FTP non tentata. In attesa del ripristino dell'accesso o della consegna degli archivi completi.
+Stato: **PASS — ambiente Docker ripristinato, isolato e validato dal Product Owner.** Gli archivi sono stati consegnati e verificati; il precedente blocco del 04/12/2026 è superato senza nuovi accessi alla produzione. XAMPP conservato come fallback. Evidenze: sezione E e `RESTORE-VALIDATION.md` locale; Project Card aggiornata nel consolidamento documentale.
 
 Accettazione:
 
@@ -288,7 +274,7 @@ Accettazione:
 
 ### STEP 04 — Infrastruttura condivisa
 
-Stato: parziale. STEP 04A e 04B PASS in isolamento; collaudo WordPress BLOCKED dallo STEP 03.
+Stato: parziale. STEP 04A e 04B **PASS in isolamento**. Collaudo WordPress dell'infrastruttura multilingua **DA ESEGUIRE**, ora su ambiente validato; richiede nuovo incarico. Il PASS dello STEP 03 non autorizza automaticamente attivazione, simulazione o scritture.
 
 ### STEP 04A — Infrastruttura anticipata
 
@@ -311,7 +297,7 @@ Punto di arresto: prima della prima simulazione sull'inventario WordPress alline
 
 ### STEP 04B — Import amministrativo e validazione WordPress
 
-Stato: PASS in isolamento per la preparazione. Attivazione, collaudo WordPress e applicazione BLOCKED dallo STEP 03. Nessun termine creato sul sito.
+Stato: **PASS in isolamento per la preparazione**. Attivazione e collaudo WordPress **DA ESEGUIRE su nuovo incarico**; applicazione soggetta ad approvazione separata di piano e backup. Nessun termine creato sul sito con questa procedura.
 
 | File | Attività completata |
 |---|---|
@@ -476,8 +462,10 @@ Il blueprint non deve contenere credenziali, dump, dati personali, informazioni 
 - Analisi: PASS.
 - Decisioni funzionali: APPROVATE.
 - Implementazione: STEP 04A e strumento STEP 04B verificati in isolamento; integrazione NON AVVIATA.
-- Ambiente locale: UPDATE REQUIRED.
-- Allineamento produzione: BLOCKED.
+- Ambiente locale primario: Docker operativo e validato dal Product Owner; XAMPP fallback conservato.
+- STEP 03: PASS, allineamento locale agli archivi consegnati completato.
+- STEP 04A/04B: PASS in isolamento; collaudo WordPress dell'infrastruttura multilingua DA ESEGUIRE.
+- Produzione: nessun intervento né nuova verifica di accesso; nessuna sincronizzazione locale/live implicita.
 - Rilascio: NON AUTORIZZATO.
 
 ### Diario operativo
@@ -512,10 +500,17 @@ File nuovi non tracciati:
 - `tests/multilingual-documents.php`
 - `tests/additional-language-import.php`
 
+### Consolidamento documentale — 06/12/2026
+
+- Product Owner: ambiente Docker validato; STEP 03 PASS recepito senza nuovi test, bootstrap o operazioni sui servizi.
+- STEP 04A/04B restano PASS in isolamento; collaudo WordPress specifico ancora da eseguire. Nessun nuovo PASS d'integrazione dedotto dai test di ripristino.
+- Aggiornati indice normativo, Project Card, runbook e workflow GitHub; documentazione storica conservata, Core generale invariato. In quella fase: preparazione locale senza commit/push; pubblicazione autorizzata separatamente.
+- Nove file funzionali preservati e verificati SHA-256 prima/dopo; manifest e censimento dettagliato conservati fuori dal repository.
+
 ### Punto di arresto e sequenza di ripresa
 
-Stop **prima di copiare il MU-plugin in WordPress e prima della prima simulazione sull'inventario allineato**. Raccoglitori, renderer e filtri non toccati; nessuna creazione di termini.
+Stop invariato: **prima di copiare il MU-plugin d'importazione STEP 04B in WordPress e prima della prima simulazione sull'inventario allineato**. La guardia MU di isolamento Docker è distinta. Raccoglitori, renderer e filtri non toccati; nessuna creazione di termini.
 
-1. Ottenere gli archivi di produzione e autorizzazione allo STEP 03. Fare backup del locale, isolare integrazioni, allineare ambiente, preservare junction e verificare Tempus e Inglese iniziale. Aggiornare la Project Card solo dopo l'allineamento validato.
+1. **COMPLETATO:** archivi acquisiti, ripristino Docker e isolamento validati; tema collegato al repository, junction XAMPP conservata, caso Tempus rappresentativo e Inglese iniziale verificati. Project Card aggiornata. Non ripetere allineamento/ripristino automaticamente.
 2. Con nuova autorizzazione allo STEP 04B, installare sul locale il MU-plugin temporaneo ed eseguire **solo la simulazione**. Verificare capability, nonce e lock su WordPress reale senza creare termini; rivedere inventario, collisioni e impronta. WP-CLI resta facoltativo in locale.
 3. Solo dopo approvazione separata del piano e backup, applicare sul locale; salvare il report ID, ripetere la simulazione fino a zero mancanti, verificare legacy e selettori, rimuovere il MU-plugin. Richiedere validazione prima di commit funzionali o STEP 05. Produzione solo in fase di rilascio autorizzata.

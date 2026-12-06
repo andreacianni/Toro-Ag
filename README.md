@@ -16,17 +16,15 @@ Include funzionalità specifiche per:
 - Area riservata frontend con accesso controllato
 - Sistema di **download sicuro** per documenti PDF
 - Layout responsive con Bootstrap 5
-- Compatibilità multilingua completa con **WPML**
+- Compatibilità con **WPML**; lo sviluppo integrato dei documenti multilingua segue il [blueprint](docs/active/multilingual-documents-blueprint.md), non è ancora completato
 
 ---
 
 ## 🛠️ Stack tecnico
 
-- WordPress + Divi (Child Theme)
-- Pods ≥ 3.3.1
-- WPML Multilingual CMS ≥ 4.7.4
-- WPML String Translation ≥ 3.3.3
-- WPML CMS Nav ≥ 1.5.5
+- Ambiente primario: Docker locale validato; XAMPP conservato come fallback
+- WordPress + Divi (Child Theme); baseline verificata e regole nella [Project Card](docs/active/project-card.md)
+- Dipendenze applicative: Pods, WPML Multilingual CMS, String Translation e CMS Nav; versioni validate nella Project Card
 - Bootstrap 5 (CDN)
 - Codice PHP, SCSS, JavaScript custom
 
@@ -49,19 +47,17 @@ Non è documentato né supportato al di fuori del contesto di sviluppo originale
 - `/inc/shortcodes/` → shortcode personalizzati
 - `/inc/helpers/` → funzioni logiche
 - `/assets/js/ricerca-agenti.js`
-- `DOCUMENTAZIONE-STRUTTURA.txt` → struttura e logica PODS
+- `docs/README.md` → indice normativo, classificazione e fonti
+- `docs/_legacy/DOCUMENTAZIONE-STRUTTURA.txt` → riferimento storico, non istruzione operativa
 
 ---
 
 ## 📄 Altre risorse
 
-- [CHATGPT-ISTRUZIONI-TORO-AG.md](./CHATGPT-ISTRUZIONI-TORO-AG.md) – guida interna per l’assistente AI (progetto AC Toro-AG)
+- [Indice normativo e registro documentale](docs/README.md)
+- [Project Card canonica](docs/active/project-card.md)
+- [Blueprint multilingua](docs/active/multilingual-documents-blueprint.md)
+- [Istruzioni agenti di progetto](AGENTS.md)
 
----
-
-## 👤 Autore
-
-Sviluppato da [Andrea Cianni](https://github.com/andreacianni) per [Novacom Italia](https://www.novacomitalia.com/)
-
----
+Il Core generale resta esterno e invariato. Le istruzioni in `docs/_legacy/` e le vecchie Project Card non descrivono il workflow corrente. GitHub e i file caricati in ChatGPT non si sincronizzano automaticamente.
 
