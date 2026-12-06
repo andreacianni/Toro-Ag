@@ -1,7 +1,7 @@
 # TORO AG — Documenti multilingua e lingue aggiuntive
 
 Versione: 1.1 — consolidamento documentale 06/12/2026\
-Stato: APPROVATO — STEP 03 PASS; Docker validato dal Product Owner; STEP 04A/04B PASS in isolamento; collaudo WordPress dell'infrastruttura multilingua DA ESEGUIRE\
+Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS, zero mancanti; STOP prima dello STEP 05\
 Regia: ChatGPT  
 Esecutore: Pi  
 Validazione: Product Owner
@@ -236,7 +236,7 @@ Evidenze acquisite nel ripristino e nel successivo adeguamento della policy stat
 - Inglese iniziale PASS nelle pagine inglesi Documents e prodotto. La matrice finale della feature non è automaticamente promossa da questi test preliminari.
 - Archivi originali e nove file funzionali verificati SHA-256; nessun import delle lingue aggiuntive, nessuna installazione del relativo MU-plugin.
 
-**Distinzione obbligatoria:** il collaudo dell'ambiente Docker e il bootstrap ordinario WordPress sono PASS; il collaudo WordPress dell'infrastruttura multilingua STEP 04A/04B (pagina import, capability/nonce, lock reale e simulazione) è ancora DA ESEGUIRE. La guardia MU di isolamento già installata non è il MU-plugin d'importazione.
+**Distinzione obbligatoria:** il collaudo Docker è distinto dal collaudo dell'importatore. Per le evidenze WordPress acquisite in sola simulazione vedere STEP 04B. La guardia MU di isolamento non è il MU-plugin d'importazione.
 
 WP-CLI resta facoltativo per l'import locale; la procedura amministrativa temporanea rimane quella prevista dal progetto. Nessuna nuova verifica di disponibilità della produzione è stata effettuata. Il punto di ripresa e le autorizzazioni separate restano invariati.
 
@@ -274,7 +274,7 @@ Accettazione:
 
 ### STEP 04 — Infrastruttura condivisa
 
-Stato: parziale. STEP 04A e 04B **PASS in isolamento**. Collaudo WordPress dell'infrastruttura multilingua **DA ESEGUIRE**, ora su ambiente validato; richiede nuovo incarico. Il PASS dello STEP 03 non autorizza automaticamente attivazione, simulazione o scritture.
+Stato: STEP 04A **PASS in isolamento**; STEP 04B **PASS su WordPress Docker** per applicazione locale e verifiche documentate sotto. Integrazione nei consumatori non avviata.
 
 ### STEP 04A — Infrastruttura anticipata
 
@@ -297,7 +297,7 @@ Punto di arresto: prima della prima simulazione sull'inventario WordPress alline
 
 ### STEP 04B — Import amministrativo e validazione WordPress
 
-Stato: **PASS in isolamento per la preparazione**. Attivazione e collaudo WordPress **DA ESEGUIRE su nuovo incarico**; applicazione soggetta ad approvazione separata di piano e backup. Nessun termine creato sul sito con questa procedura.
+Stato: **PASS in isolamento e su WordPress Docker** per il perimetro locale. Simulazione, applicazione e verifica a zero mancanti completate. Anomalia HTTP dei rifiuti nonce accettata come non bloccante dal Product Owner e non corretta.
 
 | File | Attività completata |
 |---|---|
@@ -308,9 +308,40 @@ Stato: **PASS in isolamento per la preparazione**. Attivazione e collaudo WordPr
 
 - **PASS:** lint dei nove file PHP degli STEP 04A/04B, suite regressione 04A e 27 verifiche isolate 04B (inclusi replay, lock perso/occupato/non disponibile e report dopo errore parziale). Controllo statico e fixture browser offline a 390/1200 px: tabella, assenza di overflow e conferma via tastiera.
 - **FAIL:** nessuno nei controlli eseguiti.
-- **NOT TESTED:** pagina nel vero wp-admin, nonce/sessione WordPress, acquisizione del lock con connessioni reali, integrazione WPML/Pods, nessuna creazione reale o collaudo end-to-end.
+- **NOT TESTED in isolamento:** pagina nel vero wp-admin, nonce/sessione WordPress e lock su DB reale; evidenze reali riportate sotto.
 
-Dopo STEP 03 e nuova autorizzazione:
+#### Collaudo WordPress Docker — sola simulazione, riferimento `cffcae3`
+
+- **PASS — pagina/capability:** voce Strumenti presente per amministratore; sessione anonima rinviata al login e utente agente rinviato alla propria area senza esporre il form. Su WordPress reale, negazione separata di `manage_options` e `manage_categories` (capability `manage_terms` della tassonomia) blocca il controllo del servizio. Il redirect dell'agente precede la pagina import.
+- **PASS — nonce:** nonce `plan` valido, nonce assente/errato respinto, nonce `apply` non accettato come `plan`. Verifica con le API WordPress della separazione delle azioni e del legame del nonce `apply` all'impronta; nessuna richiesta `apply` inviata.
+- **FAIL — status HTTP nonce:** rifiuti con messaggio di sicurezza e senza piano, ma HTTP 200 anziché 403. Non corretto in questo incarico.
+- **PASS — lock e connessione prevista:** prova separata (la simulazione non prende lock) con helper e chiave del servizio. Acquisizione sul `$wpdb` primario scrivibile, identità MySQLi e `CONNECTION_ID()` verificate e stabili dopo rilettura del piano. Seconda connessione allo stesso server respinta finché il lock è detenuto, poi acquisizione e rilascio riusciti. Il core `wp_insert_term()` usa lo stesso `$wpdb`; nessuna scrittura eseguita per verificarlo.
+- **PASS — piano:** `pronto`, 22 righe wp-admin identiche al piano di servizio, impronta coincidente; 11 termini esistenti riutilizzati, 11 proposti, zero ambiguità/errori. Inventario e impronta nel report locale privato.
+- **PASS — integrità:** SHA-256 prima/dopo invariati per tabelle termini, tassonomie, assegnazioni, termmeta e traduzioni WPML; nove funzionali 9/9 conformi al manifest. Guardia MU invariata; solo adattatore d'importazione aggiunto e lasciato installato temporaneamente. Sessioni di prova revocate.
+- **NOT TESTED:** ramo di applicazione, inserimenti, perdita lock durante scritture, verifica post-applicazione a zero mancanti e integrazione nei consumatori. Nessun commit, push o deploy.
+
+#### Tentativo di applicazione locale — STOP al backup
+
+- **PASS parziale backup:** dump completo leggibile, trailer presente, CRC gzip e SHA-256 verificati; import del dump riuscito in un MySQL temporaneo senza rete.
+- **FAIL verifica backup:** `mysqlcheck` sul ripristino temporaneo è terminato con codice non zero; causa non accertata. Istanza temporanea rimossa e ingresso web locale ripristinato. Dump conservato fuori dal repository, non dichiarato ripristinabile.
+- **NON ESEGUITI:** nuova simulazione di conferma, applicazione, verifica zero mancanti e selettori. Nessun ID creato. MU-plugin temporaneo lasciato installato; guardia MU invariata.
+- **PASS integrità:** snapshot di termini, tassonomie, assegnazioni, termmeta e traduzioni WPML identico al termine della simulazione precedente; nove funzionali 9/9 conformi al manifest. Nessuna correzione dell'anomalia HTTP.
+
+#### Ripresa dal gate backup — STOP al confronto DB
+
+- **PASS — backup esistente:** l'errore precedente era l'assenza dell'eseguibile `mysqlcheck` nell'immagine temporanea (exit 127), non un errore delle tabelle. Ripristino dello stesso dump e `CHECK TABLE`: 84/84 OK.
+- **FAIL — DB invariato rispetto al backup:** confronto logico di schema e dati, normalizzando solo il timestamp finale del dump. Su 84 tabelle, solo `foj_options` differisce: due valori cambiati (`cron` e `action_scheduler_lock_async-request-runner`), nessuna opzione aggiunta o rimossa. Le altre 83 tabelle, incluse termini e assegnazioni, coincidono. Nessun valore privato riportato.
+- **NON ESEGUITI:** simulazione di conferma, applicazione, verifica zero mancanti e selettori. Nessun nuovo backup e nessun ID creato. Ingresso web ripristinato, adattatore MU lasciato installato, nove funzionali 9/9 conformi al manifest.
+
+#### Applicazione locale autorizzata — PASS
+
+- Riutilizzato il backup validato e ricontrollato il suo SHA-256; nessun nuovo backup. Il Product Owner ha accettato come non bloccanti le due variazioni operative già rilevate in `foj_options`.
+- Simulazione dal modulo di wp-admin: 11 mancanti e impronta identica al piano approvato. Un solo invio di applicazione dallo stesso modulo, via loopback interno; ingresso web dall'host temporaneamente sospeso e nessuna richiesta DB concorrente attiva rilevata prima dell'invio. Nessuna applicazione via WP-CLI.
+- Report di 11 ID salvato fuori dal repository. Nuova simulazione: 22 riutilizzi, **zero mancanti**; tutti gli 11 termini nuovi disponibili nell'autocompletamento del selettore WordPress esistente.
+- Invariati gli SHA-256 dei record preesistenti di termini, tassonomie, assegnazioni, termmeta e traduzioni WPML. Nove file funzionali 9/9 conformi al manifest.
+- MU-plugin d'importazione rimosso dopo PASS; guardia MU invariata, ingresso locale ripristinato, sessione di prova revocata. Nessun commit, push, deploy o intervento sui consumatori.
+
+Procedura a gate separati:
 
 1. Con il servizio presente nel tema child attivo, installare temporaneamente **solo** `import/additional-language-terms-admin.php` in `wp-content/mu-plugins/`. Non serve attivazione via DB. Aprire **Strumenti → Import lingue aggiuntive** e simulare; verificare sito, nomi, slug, ID e impronta. Nessuna simulazione autorizza scritture da sola.
 2. Per applicare, ottenere approvazione esplicita del piano e backup, poi confermare dalla stessa pagina. Il servizio blocca ambiguità, piano cambiato, concorrenza o assenza del lock. Prima del via libera, verificare che lock e scritture usino la stessa connessione al DB primario. Il lock coordina le esecuzioni della procedura, non la normale modifica da altri strumenti: usare una finestra senza editing concorrente dei termini.
@@ -464,7 +495,7 @@ Il blueprint non deve contenere credenziali, dump, dati personali, informazioni 
 - Implementazione: STEP 04A e strumento STEP 04B verificati in isolamento; integrazione NON AVVIATA.
 - Ambiente locale primario: Docker operativo e validato dal Product Owner; XAMPP fallback conservato.
 - STEP 03: PASS, allineamento locale agli archivi consegnati completato.
-- STEP 04A/04B: PASS in isolamento; collaudo WordPress dell'infrastruttura multilingua DA ESEGUIRE.
+- STEP 04A: PASS in isolamento. STEP 04B: applicazione locale PASS; catalogo a zero mancanti e MU-plugin temporaneo rimosso. Anomalia HTTP nota, accettata e invariata.
 - Produzione: nessun intervento né nuova verifica di accesso; nessuna sincronizzazione locale/live implicita.
 - Rilascio: NON AUTORIZZATO.
 
@@ -509,8 +540,8 @@ File nuovi non tracciati:
 
 ### Punto di arresto e sequenza di ripresa
 
-Stop invariato: **prima di copiare il MU-plugin d'importazione STEP 04B in WordPress e prima della prima simulazione sull'inventario allineato**. La guardia MU di isolamento Docker è distinta. Raccoglitori, renderer e filtri non toccati; nessuna creazione di termini.
+Stop corrente: **prima dello STEP 05**. STEP 03 e applicazione locale STEP 04B completati; non ripetere ripristino o importazione. MU-plugin d'importazione rimosso; guardia MU Docker conservata. Raccoglitori, renderer e filtri non toccati.
 
-1. **COMPLETATO:** archivi acquisiti, ripristino Docker e isolamento validati; tema collegato al repository, junction XAMPP conservata, caso Tempus rappresentativo e Inglese iniziale verificati. Project Card aggiornata. Non ripetere allineamento/ripristino automaticamente.
-2. Con nuova autorizzazione allo STEP 04B, installare sul locale il MU-plugin temporaneo ed eseguire **solo la simulazione**. Verificare capability, nonce e lock su WordPress reale senza creare termini; rivedere inventario, collisioni e impronta. WP-CLI resta facoltativo in locale.
-3. Solo dopo approvazione separata del piano e backup, applicare sul locale; salvare il report ID, ripetere la simulazione fino a zero mancanti, verificare legacy e selettori, rimuovere il MU-plugin. Richiedere validazione prima di commit funzionali o STEP 05. Produzione solo in fase di rilascio autorizzata.
+La regia ha validato STEP 04A/04B. I nove file validati sono nel commit funzionale separato `6c8dd7a`.
+
+**Ripresa su nuovo incarico:** STEP 05 — prodotto e tipi prodotto. Collegare l'infrastruttura ai consumatori di questo perimetro e verificare Tempus, vista «Tutte le lingue» e regressioni video secondo i criteri dello step. Lo STEP 05 non è avviato; Documents e sezioni secondarie restano negli STEP 06/07. Nessun merge o deploy autorizzato.
