@@ -1,7 +1,7 @@
 # TORO AG — Documenti multilingua e lingue aggiuntive
 
 Versione: 1.1 — consolidamento documentale 06/12/2026\
-Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS; STEP 05 PASS definitivo; STEP 06 PASS definitivo, validato dal Product Owner e dalla regia; STOP prima dello STEP 07\
+Stato: APPROVATO — STEP 03 PASS; STEP 04A PASS in isolamento; STEP 04B applicazione locale PASS; STEP 05 PASS definitivo; STEP 06 PASS definitivo, validato dal Product Owner e dalla regia; STEP 07 PASS definitivo, validato dal Product Owner e dalla regia; STOP prima dello STEP 08\
 Regia: ChatGPT  
 Esecutore: Pi  
 Validazione: Product Owner
@@ -392,14 +392,19 @@ Stato: **PASS definitivo su Docker**, validato dal Product Owner e dalla regia. 
 
 ### STEP 07 — Sezioni documentali secondarie
 
-Stato: TODO.
+Stato: **PASS definitivo — validato dal Product Owner e dalla regia.** Commit funzionale `2e4378c`.
 
-Brochure, doc-plus e documenti di pagina.
+- Brochure, Doc-plus (pagina e coltura) e documenti di pagina utilizzano il contratto condiviso. Dedup per ID risolto nello scope locale; nessuna aggregazione per URL. I documenti misti sono ammessi in entrambi i contesti. Il legacy senza lingua resta ammesso solo nell'internazionale; gli errori della tassonomia non sono trattati come assenza di lingua.
+- Globo `#0d6efd`, tooltip con tutte le assegnazioni, focus separato dal link e chiusura con `Esc`. I documenti di pagina mantengono le card per lingua in EN, con un gruppo separato per i multilingua. Nessun nuovo filtro: nessun pulsante o conteggio aggiunto. Le verifiche di disponibilità delle sezioni coltura usano gli stessi record visibili degli shortcode.
+- **PASS — Docker `localhost:8092`, Edge 1280/390 px:** sezioni e link presenti nelle pagine reali IT/EN. Fixture privata generata via WP-CLI Docker, senza scritture editoriali: contesti IT/EN, assegnazioni complete vs. filtrabili, dedup (ID distinti con lo stesso URL conservati), legacy ed errore termini. Browser: brochure card/list, layout Doc-plus e documenti pagina IT/EN; verificati globo, colore, tooltip associato al focus, `Esc` e `Tab` verso il link.
+- **PASS — regressione mirata STEP 05/06:** Tempus PR/PS e tipo Tempus EN con Inglese attivo; Documents EN 94 righe iniziali, 267 in Tutte, a entrambe le larghezze. Lint PHP/JS e `git diff --check` PASS. Nessuna modifica alle associazioni editoriali.
+- **NOT TESTED:** multilingua secondario con assegnazioni editoriali reali (coperto da fixture non salvata), lettori di schermo reali e matrice integrata STEP 08.
 
-Accettazione:
+URL QA sul Docker locale:
 
-- Supporto multilingua nelle sezioni pertinenti.
-- Nessuna regressione nelle altre sezioni.
+- Brochure: `/applicazioni/irrigazione-noccioleto/` e `/en/applications/greenhouse-irrigation/`.
+- Doc-plus: `/en/applications/hazelnut-irrigation/` e `/en/resources/the-drips-advantages/`.
+- Documenti pagina: `/approfondimenti/sub-irrigazione/` e `/en/resources/sub-surface-drip-irrigation/`.
 
 ### STEP 08 — Collaudo integrato
 
@@ -558,6 +563,8 @@ File nuovi non tracciati:
 
 ### Punto di arresto e sequenza di ripresa
 
-Stop corrente: **prima dello STEP 07 (sezioni documentali secondarie)**. STEP 06 validato dal Product Owner e dalla regia; commit funzionale `b784621`. STEP 05 resta validato (commit `78e1694`). Non ripetere ripristino o importazione STEP 04B.
+Stop corrente: **dopo il PASS definitivo dello STEP 07 e prima dello STEP 08**. Nessun merge o deploy.
 
-**Ripresa su nuovo incarico — STEP 07:** integrare le superfici secondarie previste dallo step, mantenendo le regole grafiche comuni in D.3 e preservando prodotto, tipi prodotto e Documents. Lo STEP 07 non è avviato. Nessun merge o deploy eseguito.
+**Ripresa su nuovo incarico — STEP 08:** eseguire la matrice di accettazione della sezione G su Docker `http://localhost:8092`; registrare gli esiti e correggere solo problemi nel perimetro. STEP 08 non avviato.
+
+STEP 06 resta validato dal Product Owner e dalla regia (commit funzionale `b784621`); STEP 05 resta validato (`78e1694`). Non ripetere ripristino o importazione STEP 04B.
