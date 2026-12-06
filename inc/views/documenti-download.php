@@ -1,377 +1,168 @@
 <?php
-/**
- * View per il rendering di prodotti e documenti (layout grid e card) con sidebar navigazione.
- * Riceve in input:
- *   - $terms_data: array di [ 'term_name', 'products' => [ ['ID','title','schede','docs'], … ] ]
- *   - $layout: 'grid' o 'card'
- *   - $lang: lingua corrente (passata dallo shortcode)
- *   - $lang_order: array slug=>priorità delle lingue
- */
-?>
+/** Vista Documents: stessi record in card e grid; i produttori legacy restano invariati. */
+if (!$terms_data): ?>
+    <p class="text-center"><?php esc_html_e('Non ci sono prodotti con Schede o Documenti da visualizzare', 'toro-ag'); ?></p>
+    <?php return;
+endif;
 
-<?php if ( empty( $terms_data ) ) : ?>
-  <p class="text-center"><?php echo esc_html__( 'Non ci sono prodotti con Schede o Documenti da visualizzare', 'toro-ag' ); ?></p>
-  <?php return; ?>
-<?php endif; ?>
-
-<?php
-// Recupera l'ordinamento lingue tramite helper
-$lang_order = function_exists( 'toroag_get_language_order' )
-    ? toroag_get_language_order()
-    : [];
-
-// Calcola conteggio linguaggio effettivo per documenti/schede
-$all_langs = [];
-foreach ( $terms_data as $term ) {
-    foreach ( $term['products'] as $prod ) {
-        foreach ( $prod['schede'] as $item ) {
-            $all_langs[] = $item['lang'];
-        }
-        foreach ( $prod['docs'] as $item ) {
-            $all_langs[] = $item['lang'];
+// Mantiene le ancore esistenti per la prima istanza; evita collisioni nella pagina.
+$instance = wp_unique_prefixed_id('toro-documents-');
+$used_ids = [];
+$languages = [];
+$counts = [];
+$total = 0;
+foreach ($terms_data as &$section) {
+    $base_id = ($instance === 'toro-documents-1' ? '' : $instance . '-') . 'section-' . sanitize_title($section['term_name']);
+    $section['anchor'] = isset($used_ids[$base_id]) ? wp_unique_id($base_id . '-') : $base_id;
+    $used_ids[$base_id] = true;
+    foreach ($section['products'] as &$product) {
+        foreach (['schede', 'docs'] as $field) {
+            foreach ($product[$field] as &$item) {
+                if (!isset($item['filterable_languages'])) {
+                    // Altra Documentazione: adatta solo la presentazione monolingua esistente.
+                    $normalized = toroag_normalize_document_languages($item['lang'] === 'altre' ? [] : [$item['lang']]);
+                    $item['assigned_languages'] = $item['filterable_languages'] = $normalized['languages'];
+                    $item['language_status'] = $normalized['status'];
+                    $item['id'] = ''; // Nessuna deduzione di ID o modifica della dedup legacy.
+                }
+                ++$total;
+                $seen = [];
+                foreach ($item['filterable_languages'] as $language) {
+                    $slug = $language['slug'];
+                    if (isset($seen[$slug])) continue;
+                    $seen[$slug] = true;
+                    $languages[$slug] = $language;
+                    $counts[$slug] = ($counts[$slug] ?? 0) + 1;
+                }
+            }
+            unset($item);
         }
     }
+    unset($product);
 }
-// Conteggio per lingua
-$lang_counts = array_count_values( $all_langs );
-// Filtra e ordina secondo lang_order, solo lingue con conteggi
-$filter_langs = array_intersect_key( $lang_order, $lang_counts );
-asort( $filter_langs );
+unset($section);
+$languages = toroag_sort_document_languages(array_values($languages));
+$labels = ['schede' => __('Schede', 'toro-ag'), 'docs' => __('Documenti', 'toro-ag')];
+$filter_label = __('Choose language:', 'toro-ag');
+$all_label = __('All languages', 'toro-ag');
+$count_label = $lang === 'it' ? __('Documenti', 'toro-ag') : __('Documents', 'toro-ag');
+
+$render_filter = static function ($classes) use ($languages, $counts, $total, $filter_label, $all_label, $count_label) {
+    if (!$languages) return;
+    $options = array_merge($languages, [['slug' => '', 'name' => $all_label, 'code' => null]]);
+    ?>
+    <div class="documenti-filter <?php echo esc_attr($classes); ?>" data-documents-filter>
+        <p class="fw-bold mb-2 small"><?php echo esc_html($filter_label); ?></p>
+        <div class="d-flex flex-wrap gap-1" role="group" aria-label="<?php echo esc_attr($filter_label); ?>">
+            <?php foreach ($options as $language):
+                $slug = $language['slug'];
+                $label = $slug === '' ? $all_label : ta_product_document_language_label($language);
+                $count = $slug === '' ? $total : $counts[$slug];
+                $filter_caption = $label . ' — ' . $count_label . ': ' . $count;
+                ?>
+                <button type="button" class="filter-flag btn btn-sm btn-outline-secondary p-1<?php echo $slug === '' ? ' active' : ''; ?>"
+                        data-documents-lang="<?php echo esc_attr($slug); ?>" data-document-count="<?php echo esc_attr($count); ?>"
+                        aria-pressed="<?php echo $slug === '' ? 'true' : 'false'; ?>" title="<?php echo esc_attr($label . ' (' . $count . ')'); ?>"
+                        aria-label="<?php echo esc_attr($filter_caption); ?>">
+                    <span aria-hidden="true"><?php
+                        if ($slug === '') echo '<i class="bi bi-globe2"></i>';
+                        elseif ($language['code'] === null) echo esc_html($label);
+                        else echo toroag_get_flag_html($slug);
+                    ?></span>
+                </button>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php
+};
+
+$render_title = static function ($product) {
+    $link = $product['ID'] ? get_permalink($product['ID']) : false;
+    if ($link): ?>
+        <a href="<?php echo esc_url($link); ?>" class="prod-link"><?php echo esc_html($product['title']); ?></a>
+    <?php else:
+        echo esc_html($product['title']);
+    endif;
+};
+
+$render_documents = static function ($product, $field, $grid) use ($labels) {
+    ?>
+    <div<?php echo $grid ? ' class="toro-documents-grid-column"' : ''; ?> data-documents-group="<?php echo esc_attr($field); ?>"
+         role="group" aria-label="<?php echo esc_attr($labels[$field]); ?>">
+        <?php if ($product[$field]): ?>
+            <p class="card-subtitle text-body-secondary mb-2<?php echo $grid ? ' d-md-none' : ''; ?>"><?php echo esc_html($labels[$field]); ?>:</p>
+            <?php foreach ($product[$field] as $document) ta_render_product_document_row($document); ?>
+        <?php endif; ?>
+    </div>
+    <?php
+};
 ?>
 
-<!-- Layout a due colonne: sidebar + contenuto -->
-<div class="row">
-  <!-- SIDEBAR SINISTRA -->
-  <div class="col-lg-3 d-none d-lg-block">
-    <div class="documenti-sidebar position-sticky" style="top: 140px;">
-      
-      <?php if ( $lang !== 'it' ) : // Filtro lingue solo per inglese in desktop ?>
-        <div class="documenti-filter mb-3">
-          <h6 class="fw-bold mb-2 small"><?php esc_html_e( 'Choose language:', 'toro-ag' ); ?></h6>
-          <div class="d-flex flex-wrap gap-1">
-            <?php foreach ( $filter_langs as $lang_slug => $prio ) : ?>
-              <button type="button"
-                      data-lang="<?php echo esc_attr( $lang_slug ); ?>"
-                      class="filter-flag btn btn-sm btn-outline-secondary p-1"
-                      title="<?php echo esc_attr( toroag_get_language_label( $lang_slug ) . ' (' . ( $lang_counts[ $lang_slug ] ?? 0 ) . ')' ); ?>">
-                <?php echo toroag_get_flag_html( $lang_slug ); ?>
-              </button>
-            <?php endforeach; ?>
-            <button type="button"
-                    data-lang=""
-                    class="filter-flag btn btn-sm btn-outline-secondary p-1"
-                    title="<?php esc_attr_e( 'All languages', 'toro-ag' ); ?>">
-              <i class="bi bi-globe2"></i>
-            </button>
-          </div>
-        </div>
-      <?php endif; ?>
-
-      <!-- Menu navigazione sezioni -->
-      <nav class="documenti-nav">
-        <h6 class="fw-bold mb-2 small"><?php esc_html_e( 'Navigation', 'toro-ag' ); ?></h6>
-        <div class="nav-sections">
-          <?php foreach ( $terms_data as $term ) : ?>
-            <?php $section_id = 'section-' . sanitize_title( $term['term_name'] ); ?>
-            <div class="nav-section-item mb-1">
-              <a href="#<?php echo esc_attr( $section_id ); ?>" 
-                 class="nav-link-section text-decoration-none d-block py-1 px-2 rounded small">
-                <?php echo esc_html( $term['term_name'] ); ?>
-              </a>
-            </div>
-          <?php endforeach; ?>
-        </div>
-      </nav>
-    </div>
-  </div>
-
-  <!-- CONTENUTO PRINCIPALE -->
-  <div class="col-lg-9">
-    
-    <?php if ( $lang !== 'it' ) : // Filtro mobile/tablet solo per inglese ?>
-      <div class="d-lg-none documenti-filter-mobile mb-4">
-        <h6 class="fw-bold mb-3"><?php esc_html_e( 'Choose language:', 'toro-ag' ); ?></h6>
-        <div class="d-flex flex-wrap gap-2">
-          <?php foreach ( $filter_langs as $lang_slug => $prio ) : ?>
-            <button type="button"
-                    data-lang="<?php echo esc_attr( $lang_slug ); ?>"
-                    class="filter-flag btn btn-sm btn-outline-secondary"
-                    title="<?php echo esc_attr( toroag_get_language_label( $lang_slug ) . ' (' . ( $lang_counts[ $lang_slug ] ?? 0 ) . ')' ); ?>">
-              <?php echo toroag_get_flag_html( $lang_slug ); ?>
-            </button>
-          <?php endforeach; ?>
-          <button type="button"
-                  data-lang=""
-                  class="filter-flag btn btn-sm btn-outline-secondary"
-                  title="<?php esc_attr_e( 'All languages', 'toro-ag' ); ?>">
-            <i class="bi bi-globe2"></i>
-          </button>
-        </div>
-      </div>
-    <?php endif; ?>
-
-    <?php foreach ( $terms_data as $term ) : ?>
-      <?php
-        // Header termine con ID per l'ancora
-        $section_id = 'section-' . sanitize_title( $term['term_name'] );
-        $slug   = sanitize_title( $term['term_name'] );
-        $t_obj  = get_term_by( 'slug', $slug, 'tipo_di_prodotto' );
-        $t_link = $t_obj ? get_term_link( $t_obj ) : '';
-      ?>
-
-      <section id="<?php echo esc_attr( $section_id ); ?>" class="documenti-section">
-        <h4 class="text-bg-white text-start ps-2 py-2 my-4 border-bottom">
-          <?php if ( $t_link ) : ?>
-            <a href="<?php echo esc_url( $t_link ); ?>" class="text-decoration-none"><?php echo esc_html( $term['term_name'] ); ?></a>
-          <?php else : ?>
-            <?php echo esc_html( $term['term_name'] ); ?>
-          <?php endif; ?>
-        </h4>
-
-        <?php if ( empty( $term['products'] ) ) : ?>
-          <p class="text-center"><?php echo esc_html__( 'Non ci sono prodotti con Schede o Documenti da visualizzare', 'toro-ag' ); ?></p>
-          <?php continue; ?>
-        <?php endif; ?>
-
-        <?php if ( $layout === 'card' ) : ?>
-          <!-- CARD -->
-          <div class="row g-3 mb-5 documenti-download-grid">
-            <?php foreach ( $term['products'] as $prod ) : ?>
-              <div class="col-12 col-md-6 col-lg-6 col-xl-4 product-item">
-                <div class="card h-100 shadow-sm">
-                  <div class="card-header">
-                    <p class="card-title mb-0 fw-bold text-start">
-                      <a href="<?php echo esc_url( get_permalink( $prod['ID'] ) ); ?>" class="prod-link"><?php echo esc_html( $prod['title'] ); ?></a>
-                    </p>
-                  </div>
-                  <div class="card-body small">
-                    <?php if ( ! empty( $prod['schede'] ) ) : ?>
-                      <div class="schede card-subtitle text-body-secondary">
-                        <?php echo esc_html__( 'Schede', 'toro-ag' ); ?>:
-                      </div>
-                      <?php
-                        $schede_by_lang = [];
-                        foreach ( $prod['schede'] as $item ) {
-                            $schede_by_lang[ $item['lang'] ][] = $item;
-                        }
-                      ?>
-                      <?php foreach ( $schede_by_lang as $lang_slug => $items ) : ?>
-                        <div class="gruppo-lingua gruppo-lingua-<?php echo esc_attr( $lang_slug ); ?>">
-                          <?php foreach ( $items as $item ) : ?>
-                            <a href="<?php echo esc_url( $item['url'] ); ?>" class="lang-<?php echo esc_attr( $lang_slug ); ?>" target="_blank">
-                              <span class="icone">
-                                <?php echo toroag_get_flag_html( $lang_slug ); ?>
-                                <i class="bi <?php echo esc_attr( toroag_get_icon_class( $item['url'] ) ); ?>"></i>
-                              </span>
-                              <span class="testo-link"><?php echo esc_html( $item['title'] ); ?></span>
+<div class="row toro-documents" data-documents-root data-documents-layout="<?php echo esc_attr($layout); ?>"
+     data-documents-language="<?php echo esc_attr($lang); ?>" data-documents-count-label="<?php echo esc_attr($count_label); ?>">
+    <div class="col-lg-3 d-none d-lg-block">
+        <div class="documenti-sidebar position-sticky" style="top: 140px;">
+            <?php if ($lang !== 'it') $render_filter('mb-3'); ?>
+            <nav class="documenti-nav" aria-label="<?php esc_attr_e('Navigation', 'toro-ag'); ?>" data-documents-nav>
+                <p class="fw-bold mb-2 small"><?php esc_html_e('Navigation', 'toro-ag'); ?></p>
+                <div class="nav-sections">
+                    <?php foreach ($terms_data as $section): ?>
+                        <div class="nav-section-item mb-1" data-documents-nav-item>
+                            <a href="#<?php echo esc_attr($section['anchor']); ?>" class="nav-link-section text-decoration-none d-block py-1 px-2 rounded small">
+                                <?php echo esc_html($section['term_name']); ?>
                             </a>
-                          <?php endforeach; ?>
                         </div>
-                      <?php endforeach; ?>
-                    <?php endif; ?>
-
-                    <?php if ( ! empty( $prod['docs'] ) ) : ?>
-                      <div class="documenti card-subtitle text-body-secondary mt-2">
-                        <?php echo esc_html__( 'Documenti', 'toro-ag' ); ?>:
-                      </div>
-                      <?php
-                        $docs_by_lang = [];
-                        foreach ( $prod['docs'] as $item ) {
-                            $docs_by_lang[ $item['lang'] ][] = $item;
-                        }
-                      ?>
-                      <?php foreach ( $docs_by_lang as $lang_slug => $items ) : ?>
-                        <div class="gruppo-lingua gruppo-lingua-<?php echo esc_attr( $lang_slug ); ?>">
-                          <?php foreach ( $items as $item ) : ?>
-                            <a href="<?php echo esc_url( $item['url'] ); ?>" class="lang-<?php echo esc_attr( $lang_slug ); ?>" target="_blank">
-                              <span class="icone">
-                                <?php echo toroag_get_flag_html( $lang_slug ); ?>
-                                <i class="bi <?php echo esc_attr( toroag_get_icon_class( $item['url'] ) ); ?>"></i>
-                              </span>
-                              <span class="testo-link"><?php echo esc_html( $item['title'] ); ?></span>
-                            </a>
-                          <?php endforeach; ?>
-                        </div>
-                      <?php endforeach; ?>
-                    <?php endif; ?>
-                  </div>
+                    <?php endforeach; ?>
                 </div>
-              </div>
-            <?php endforeach; ?>
-          </div>
+            </nav>
+        </div>
+    </div>
 
-        <?php elseif ( $layout === 'grid' ) : ?>
-          <!-- GRID griglia: due colonne, prodotto/documenti -->
-          <ul class="list-group mb-5 documenti-download-list ps-0">
-            <li class="list-group-item list-group-item-dark d-flex fw-bold">
-              <div class="col-3 ps-0 text-start"><?php echo esc_html__( 'Prodotti', 'toro-ag' ); ?></div>
-              <div class="col-9 ps-0 d-flex">
-                <div class="col-1 ps-0"><?php echo esc_html__( 'Lingua', 'toro-ag' ); ?></div>
-                <div class="col-5"><?php echo esc_html__( 'Schede', 'toro-ag' ); ?></div>
-                <div class="col-5 pe-0"><?php echo esc_html__( 'Documenti', 'toro-ag' ); ?></div>
-              </div>
-            </li>
-            <?php $index = 0; ?>
-            <?php foreach ( $term['products'] as $prod ) : ?>
-              <?php
-                $groups = [];
-                foreach ( $prod['schede'] as $s ) {
-                    $groups[ $s['lang'] ]['schede'][] = $s;
-                }
-                foreach ( $prod['docs'] as $d ) {
-                    $groups[ $d['lang'] ]['docs'][] = $d;
-                }
-                $total = count( $groups );
-                $index = 0;
-              ?>
-              <?php foreach ( $groups as $lang_slug => $data ) : $index++; ?>
-                <?php if ( $index === 1 ) : ?>
-                  <li class="list-group-item d-flex">
-                    <div class="col-3 ps-0 d-flex align-items-center justify-content-start fw-bold" rowspan="<?php echo esc_attr( $total ); ?>">
-                      <a href="<?php echo esc_url( get_permalink( $prod['ID'] ) ); ?>" class="prod-link text-start"><?php echo esc_html( $prod['title'] ); ?></a>
+    <div class="col-lg-9">
+        <?php if ($lang !== 'it') $render_filter('d-lg-none mb-4'); ?>
+        <p class="visually-hidden" role="status" data-documents-status></p>
+        <?php foreach ($terms_data as $section): ?>
+            <section id="<?php echo esc_attr($section['anchor']); ?>" class="documenti-section" data-documents-section>
+                <h4 class="text-bg-white text-start ps-2 py-2 my-4 border-bottom">
+                    <?php if (!empty($section['term_link'])): ?>
+                        <a href="<?php echo esc_url($section['term_link']); ?>" class="text-decoration-none"><?php echo esc_html($section['term_name']); ?></a>
+                    <?php else: ?>
+                        <?php echo esc_html($section['term_name']); ?>
+                    <?php endif; ?>
+                </h4>
+                <?php if ($layout === 'card'): ?>
+                    <div class="row g-3 mb-5 documenti-download-grid">
+                        <?php foreach ($section['products'] as $product): ?>
+                            <div class="col-12 col-md-6 col-xl-4 product-item" data-documents-product>
+                                <div class="card h-100 shadow-sm">
+                                    <div class="card-header"><p class="card-title mb-0 fw-bold text-start"><?php $render_title($product); ?></p></div>
+                                    <div class="card-body small">
+                                        <?php if ($product['schede']) $render_documents($product, 'schede', false); ?>
+                                        <?php if ($product['docs']) $render_documents($product, 'docs', false); ?>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
-                    <div class="col-9 ps-0">
-                <?php endif; ?>
-                      <div class="row<?php echo ( $index < $total ) ? ' border-bottom' : ''; ?> mb-0 pb-0 gruppo-lingua-<?php echo esc_attr( $lang_slug ); ?> align-items-center">
-                        <div class="col-1 d-flex align-items-center justify-content-center">
-                          <?php echo toroag_get_flag_html( $lang_slug ); ?>
+                <?php else: ?>
+                    <div class="documenti-download-list mb-5">
+                        <div class="toro-documents-grid list-group-item list-group-item-dark fw-bold d-none d-md-grid" aria-hidden="true">
+                            <span><?php esc_html_e('Prodotti', 'toro-ag'); ?></span>
+                            <span><?php echo esc_html($labels['schede']); ?></span>
+                            <span><?php echo esc_html($labels['docs']); ?></span>
                         </div>
-                        <div class="col-5 small d-flex align-items-center">
-                          <?php if ( ! empty( $data['schede'] ) ) : ?>
-                            <ul class="list-unstyled mb-0 ps-2 pb-0">
-                              <?php foreach ( $data['schede'] as $s_item ) : ?>
-                                <li class="d-flex align-items-center mb-0">
-                                  <a href="<?php echo esc_url( $s_item['url'] ); ?>" target="_blank" class="d-flex align-items-center">
-                                    <i class="bi <?php echo esc_attr( toroag_get_icon_class( $s_item['url'] ) ); ?> me-2"></i>
-                                    <span><?php echo esc_html( $s_item['title'] ); ?></span>
-                                  </a>
+                        <ul class="list-group ps-0">
+                            <?php foreach ($section['products'] as $product): ?>
+                                <li class="list-group-item toro-documents-grid" data-documents-product>
+                                    <p class="fw-bold mb-0 text-break"><?php $render_title($product); ?></p>
+                                    <?php $render_documents($product, 'schede', true); ?>
+                                    <?php $render_documents($product, 'docs', true); ?>
                                 </li>
-                              <?php endforeach; ?>
-                            </ul>
-                          <?php endif; ?>
-                        </div>
-                        <div class="col-5 small d-flex align-items-center">
-                          <?php if ( ! empty( $data['docs'] ) ) : ?>
-                            <ul class="list-unstyled mb-0 ps-2 pb-0">
-                              <?php foreach ( $data['docs'] as $d_item ) : ?>
-                                <li class="d-flex align-items-center mb-0">
-                                  <a href="<?php echo esc_url( $d_item['url'] ); ?>" target="_blank" class="d-flex align-items-center">
-                                    <i class="bi <?php echo esc_attr( toroag_get_icon_class( $d_item['url'] ) ); ?> me-2"></i>
-                                    <span><?php echo esc_html( $d_item['title'] ); ?></span>
-                                  </a>
-                                </li>
-                              <?php endforeach; ?>
-                            </ul>
-                          <?php endif; ?>
-                        </div>
-                      </div>
-                <?php if ( $index === $total ) : ?>
+                            <?php endforeach; ?>
+                        </ul>
                     </div>
-                  </li>
                 <?php endif; ?>
-              <?php endforeach; ?>
-            <?php endforeach; ?>
-          </ul>
-        <?php endif; ?>
-      </section>
-
-    <?php endforeach; ?>
-  </div>
+            </section>
+        <?php endforeach; ?>
+    </div>
 </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  // Smooth scroll per i link della sidebar
-  const navLinks = document.querySelectorAll('.nav-link-section');
-  
-  navLinks.forEach(link => {
-    link.addEventListener('click', function(e) {
-      // Non prevenire default - lascia che toro-layout-manager.js gestisca lo scroll
-
-      // Aggiorna solo stato attivo
-      navLinks.forEach(l => l.classList.remove('active'));
-      this.classList.add('active');
-    });
-  });
-  
-  // Evidenzia sezione attiva durante lo scroll
-  const sections = document.querySelectorAll('.documenti-section');
-  const observerOptions = {
-    root: null,
-    rootMargin: '-140px 0px -70% 0px', // Aggiustato per menu sticky 120px + margin
-    threshold: 0
-  };
-  
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        navLinks.forEach(link => {
-          link.classList.remove('active');
-          if (link.getAttribute('href') === '#' + id) {
-            link.classList.add('active');
-          }
-        });
-      }
-    });
-  }, observerOptions);
-  
-  sections.forEach(section => observer.observe(section));
-  
-  // Gestione filtro lingue
-  const filterButtons = document.querySelectorAll('.filter-flag');
-  const navigationItems = document.querySelectorAll('.nav-section-item');
-  
-  filterButtons.forEach(button => {
-    button.addEventListener('click', function() {
-      const selectedLang = this.getAttribute('data-lang');
-      
-      // Aggiorna stato attivo bottoni
-      filterButtons.forEach(btn => btn.classList.remove('active'));
-      this.classList.add('active');
-      
-      // Filtra le voci della navigazione
-      filterNavigationByLanguage(selectedLang);
-      
-      // Filtra anche il contenuto (se esiste già questa funzionalità)
-      if (typeof filterDocumentsByLanguage === 'function') {
-        filterDocumentsByLanguage(selectedLang);
-      }
-    });
-  });
-  
-  function filterNavigationByLanguage(selectedLang) {
-    navigationItems.forEach(navItem => {
-      const link = navItem.querySelector('.nav-link-section');
-      const sectionId = link.getAttribute('href').substring(1);
-      const section = document.getElementById(sectionId);
-      
-      if (!section) {
-        navItem.style.display = 'none';
-        return;
-      }
-      
-      // Se nessuna lingua selezionata o "tutte le lingue" (data-lang="")
-      if (!selectedLang || selectedLang === '') {
-        navItem.style.display = 'block';
-        return;
-      }
-      
-      // Controlla se la sezione ha documenti nella lingua selezionata
-      const hasLanguageContent = section.querySelector(`.gruppo-lingua-${selectedLang}`) !== null;
-      
-      if (hasLanguageContent) {
-        navItem.style.display = 'block';
-      } else {
-        navItem.style.display = 'none';
-      }
-    });
-  }
-  
-  // Inizializza con "tutte le lingue" selezionato
-  const allLanguagesButton = document.querySelector('.filter-flag[data-lang=""]');
-  if (allLanguagesButton) {
-    allLanguagesButton.classList.add('active');
-  }
-});
-</script>

@@ -11,6 +11,8 @@
  * Recupera tutti i doc_plus collegati e passa i dati al template doc-plus-view.php
  * Esteso con parametri "layout", "title" e "columns" per indicare layout, titolo e numero di colonne
  */
+require_once dirname( __DIR__ ) . '/helpers/secondary-documents.php';
+
 function doc_plus_debug_shortcode( $atts ) {
     // 1) Parsing attributi (con nuovo parametro "layout")
     $atts = shortcode_atts( array(
@@ -114,26 +116,17 @@ function doc_plus_debug_shortcode( $atts ) {
             }
             $file_id   = $pp->field('documento-prodotto.ID');
             $file_url  = $file_id ? wp_get_attachment_url( $file_id ) : '';
-            $langs     = $pp->field('lingua_aggiuntiva');
-            $lang_slug = ! empty( $langs ) ? $langs[0]['slug'] : '';
-            $lang_name = ! empty( $langs ) ? $langs[0]['name'] : '';
-            $flag_html = function_exists('toroag_get_flag_html') ? toroag_get_flag_html( $lang_slug ) : '';
-
-            $attachments[] = [
-                'id'       => $pp->ID(),
-                'title'    => get_the_title( $pp->ID() ),
-                'url'      => $file_url,
-                'lang'     => [ 'slug' => $lang_slug, 'name' => $lang_name ],
-                'flag'     => $flag_html,
-            ];
+            $attachments[] = toroag_secondary_document( $pp->ID(), $file_url, $current_lang );
         }
 
-        $data[] = [
+        $visible = toroag_secondary_visible_documents( $attachments );
+        if ( ! $visible ) continue;
+        $data[ $pod->ID() ] = [
             'id'          => $pod->ID(),
             'title'       => get_the_title( $pod->ID() ),
             'cover_id'    => $cover_id,
             'cover_url'   => $cover_url,
-            'attachments' => $attachments,
+            'attachments' => $visible,
         ];
     }
 
@@ -141,7 +134,7 @@ function doc_plus_debug_shortcode( $atts ) {
     if ( ! empty( $data ) ) {
         // usa il nostro helper per caricare la view, passarle i dati e layout
         return toroag_load_view( 'doc-plus-view', [
-            'doc_plus_data' => $data,
+            'doc_plus_data' => array_values( $data ),
             'layout'        => $atts['layout'],
             'title'         => $atts['title'],
             'griglia'          => $atts['griglia'],
@@ -216,33 +209,16 @@ function documenti_pagina_shortcode( $atts ) {
 
         $file_id = $pod->field('documento-prodotto.ID');
         $file_url = $file_id ? wp_get_attachment_url( $file_id ) : '';
-        $langs = $pod->field('lingua_aggiuntiva');
-        $lang_slug = ! empty( $langs ) ? $langs[0]['slug'] : '';
-        $lang_name = ! empty( $langs ) ? $langs[0]['name'] : '';
-        $flag_html = function_exists('toroag_get_flag_html') ? toroag_get_flag_html( $lang_slug ) : '';
-
-        if ( ! empty( $file_url ) ) {
-            $data[] = [
-                'id'          => $pod->ID(),
-                'title'       => get_the_title( $pod->ID() ),
-                'cover_id'    => null,
-                'cover_url'   => '',
-                'attachments' => [[
-                    'id'       => $pod->ID(),
-                    'title'    => get_the_title( $pod->ID() ),
-                    'url'      => $file_url,
-                    'lang'     => [ 'slug' => $lang_slug, 'name' => $lang_name ],
-                    'flag'     => $flag_html,
-                ]]
-            ];
-        }
+        $data[] = toroag_secondary_document( $pod->ID(), $file_url, $current_lang );
     }
 
-    // 5) Include view template compatto
-    if ( ! empty( $data ) ) {
+    // Dedup per ID risolto nella singola pagina, non per URL.
+    $documents = toroag_secondary_visible_documents( $data );
+    if ( $documents ) {
         return toroag_load_view( 'documenti-pagina-view', [
-            'doc_plus_data' => $data,
-            'title'         => $atts['title'],
+            'documents'    => $documents,
+            'current_lang' => $current_lang,
+            'title'        => $atts['title'],
         ] );
     }
 

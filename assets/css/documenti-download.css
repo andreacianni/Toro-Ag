@@ -1,0 +1,44 @@
+/* Risultati e griglia del solo shortcode Documents. */
+[data-documents-root] :is([data-product-document], [data-document-globe], [data-document-badge], [data-documents-group], [data-documents-product], [data-documents-section], [data-documents-nav], [data-documents-nav-item])[hidden] {
+    display: none !important;
+}
+
+.toro-documents [data-product-document] .lang-flag {
+    width: 15px;
+}
+
+.toro-documents [data-documents-group] + [data-documents-group] {
+    margin-block-start: .65rem;
+}
+
+.toro-documents :is(.filter-flag, .nav-link-section):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.toro-documents-grid {
+    display: grid;
+    gap: .4rem;
+}
+
+.toro-documents-grid-column {
+    min-inline-size: 0;
+}
+
+@media (min-width: 768px) {
+    .toro-documents-grid {
+        grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.2fr));
+        gap: .75rem;
+    }
+
+    .toro-documents-grid [data-documents-group="schede"] {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .toro-documents-grid [data-documents-group="docs"] {
+        grid-column: 3;
+        grid-row: 1;
+        margin-block-start: 0;
+    }
+}
