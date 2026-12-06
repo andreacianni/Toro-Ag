@@ -4,6 +4,8 @@
  * @subpackage Shortcodes
  */
 
+require_once dirname( __DIR__ ) . '/helpers/product-documents.php';
+
 add_action( 'init', function() {
     add_shortcode( 'elenco_prodotti_con_dettagli', 'toroag_elenco_prodotti_con_dettagli' );
 } );
@@ -11,36 +13,16 @@ add_action( 'init', function() {
 if ( ! function_exists( 'toroag_elenco_prodotti_con_dettagli' ) ) {
     function toroag_elenco_prodotti_con_dettagli( $atts ) {
 
-        // 1) Determino subito la lingua corrente
-        $lang = function_exists( 'icl_object_id' )
-        ? apply_filters( 'wpml_current_language', null )
-        : 'it';
-
-        // se la lingua NON è italiana, enqueue + localize
-        if ( $lang !== 'it' ) {
-            wp_enqueue_script(
-                'toroag-documenti-filter',
-                get_stylesheet_directory_uri() . '/assets/js/documenti-filter.js',
-                [],
-                '1.0',
-                true
-            );
-            wp_localize_script(
-                'toroag-documenti-filter',
-                'toroagFilterConfig',
-                [
-                    'currentLang' => $lang,
-                ]
-            );
+        $atts = shortcode_atts( ['layout' => 'grid'], $atts, 'elenco_prodotti_con_dettagli' );
+        $layout = $atts['layout'] === 'card' ? 'card' : 'grid';
+        $lang = toroag_product_documents_language();
+        $default_lang = apply_filters( 'wpml_default_language', null ) ?: $lang;
+        $asset_root = '/assets/';
+        foreach ( ['toro-product-documents' => 'css/product-documents.css', 'toroag-documenti' => 'css/documenti-download.css'] as $handle => $file ) {
+            wp_enqueue_style( $handle, get_stylesheet_directory_uri() . $asset_root . $file, [], filemtime( get_stylesheet_directory() . $asset_root . $file ) );
         }
-
-        $atts = shortcode_atts( ['layout'=>'grid'], $atts, 'elenco_prodotti_con_dettagli' );
-        $lang = function_exists('icl_object_id')
-            ? apply_filters('wpml_current_language', null)
-            : 'it';
-        $default_lang = function_exists('icl_object_id')
-            ? apply_filters('wpml_default_language', null)
-            : 'it';
+        $file = '/assets/js/documenti-filter.js';
+        wp_enqueue_script( 'toroag-documenti-filter', get_stylesheet_directory_uri() . $file, [], filemtime( get_stylesheet_directory() . $file ), true );
 
         // definisco l'ordine delle lingue
         $lang_order = function_exists( 'toroag_get_language_order' )
@@ -78,38 +60,11 @@ if ( ! function_exists( 'toroag_elenco_prodotti_con_dettagli' ) ) {
                     $q->the_post();
                     $pid = get_the_ID();
 
-                    // helper closure per estrarre schede/docs
-                    $collect = function( $meta_key, $file_meta_key ) use ( $pid, $lang, $lang_order ) {
-                        $items = [];
-                        foreach ( (array) get_post_meta( $pid, $meta_key, false ) as $did ) {
-                            $slugs = wp_get_post_terms( $did, 'lingua_aggiuntiva', ['fields'=>'slugs'] );
-                            $term_slug = !empty($slugs) ? $slugs[0] : 'altre';
-                            // logica di visibilità
-                            $visible = ( $lang==='it' && $term_slug==='italiano' )
-                                     || ( $lang!=='it' && $term_slug!=='italiano' );
-                            if ( ! $visible ) {
-                                continue;
-                            }
-                            $fid = get_post_meta( $did, $file_meta_key, true );
-                            if ( $fid && ($url = wp_get_attachment_url($fid)) ) {
-                                $items[] = [
-                                    'title'=>get_the_title($did),
-                                    'url'=>$url,
-                                    'lang'=>$term_slug,
-                                ];
-                            }
-                        }
-                        // ordino per priorità lingua
-                        usort( $items, function($a,$b) use($lang_order) {
-                            $pA = $lang_order[$a['lang']] ?? 4;
-                            $pB = $lang_order[$b['lang']] ?? 4;
-                            return $pA <=> $pB;
-                        });
-                        return $items;
-                    };
-
-                    $schede = $collect('scheda_prodotto', 'scheda-prodotto');
-                    $docs   = $collect('documento_prodotto','documento-prodotto');
+                    // Stessa risoluzione e dedup del prodotto; in Documents internazionale
+                    // i documenti senza lingua restano nella vista Tutte.
+                    $records = toroag_collect_product_documents( $pid, 'prodotto', $lang !== 'it' );
+                    $schede = $records['sheets'];
+                    $docs = $records['documents'];
 
                     // 2) salto i prodotti senza **alcun** documento
                     if ( empty($schede) && empty($docs) ) {
@@ -126,10 +81,14 @@ if ( ! function_exists( 'toroag_elenco_prodotti_con_dettagli' ) ) {
                 wp_reset_postdata();
             }
 
-            $terms_data[] = [
-                'term_name'=>$term->name,
-                'products'=>$products,
-            ];
+            if ( $products ) {
+                $link = get_term_link( $term );
+                $terms_data[] = [
+                    'term_name' => $term->name,
+                    'term_link' => is_wp_error( $link ) ? '' : $link,
+                    'products' => $products,
+                ];
+            }
         }
 
         // SEZIONE 2: ALTRA DOCUMENTAZIONE
@@ -528,9 +487,8 @@ if ( ! function_exists( 'toroag_elenco_prodotti_con_dettagli' ) ) {
 
         return toroag_load_view( 'documenti-download', [
             'terms_data'    =>$terms_data,
-            'layout'        =>$atts['layout'],
-            'lang'          =>$lang,
-            'lang_order'    =>$lang_order,
+            'layout'        => $layout,
+            'lang'          => $lang,
         ] );
     }
 }

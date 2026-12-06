@@ -15,6 +15,12 @@
     cursor: help;
 }
 
+[data-document-globe] .bi-globe2,
+[data-product-documents-filter-controls] button[data-lang=""] .bi-globe2,
+[data-documents-filter] button[data-documents-lang=""] .bi-globe2 {
+    color: #0d6efd;
+}
+
 .toro-document-globe:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;

@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function () {
             button.className = 'filter-flag btn btn-sm btn-outline-secondary p-1';
             button.dataset.lang = slug;
             button.dataset.documentCount = option.count;
-            button.title = option.label;
+            button.title = option.label + ' (' + option.count + ')';
             button.setAttribute('aria-label', option.label + ' — ' + documentsLabel + ': ' + option.count);
             var visual = document.createElement('span');
             visual.setAttribute('aria-hidden', 'true');
@@ -115,13 +115,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 visual.textContent = option.label;
             }
             button.appendChild(visual);
-            if (option.count > 0) {
-                var count = document.createElement('span');
-                count.className = 'ms-1';
-                count.setAttribute('aria-hidden', 'true');
-                count.textContent = option.count;
-                button.appendChild(count);
-            }
             button.addEventListener('click', function () { select(slug); });
             controls.appendChild(button);
         }

@@ -30,12 +30,14 @@ function toroag_product_document_relation_ids($value) {
 }
 
 /** Un risultato per contesto/richiesta, condiviso tra layout e renderer. */
-function toroag_collect_product_documents($owner_id, $owner_type) {
+function toroag_collect_product_documents($owner_id, $owner_type, bool $include_unassigned = false) {
     static $results = [];
     $is_type = $owner_type === 'tipo_di_prodotto';
     $current = toroag_product_documents_language();
     $default = apply_filters('wpml_default_language', null) ?: $current;
-    $key = "$owner_type:$owner_id:$current:$default";
+    // La policy storica di Documents non cambia quella della scheda prodotto.
+    $show_unassigned = $is_type || $include_unassigned;
+    $key = "$owner_type:$owner_id:$current:$default:" . (int) $show_unassigned;
     if (isset($results[$key])) {
         return $results[$key];
     }
@@ -68,7 +70,7 @@ function toroag_collect_product_documents($owner_id, $owner_type) {
             }
             $record = toroag_make_multilingual_document(
                 $resolved, get_the_title($resolved), $url,
-                wp_get_post_terms($resolved, 'lingua_aggiuntiva'), $context, $is_type
+                wp_get_post_terms($resolved, 'lingua_aggiuntiva'), $context, $show_unassigned
             );
             if ($record['visible']) {
                 $records[] = $record;
