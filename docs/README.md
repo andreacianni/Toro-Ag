@@ -18,6 +18,12 @@ Consolidamento: 06/12/2026. Struttura approvata dal Product Owner; ambiente Dock
 
 Il prefisso `active/` da solo **non** rende normativo un documento. Prevalgono la selezione sopra, l'incarico e le approvazioni. Un vecchio documento pending non autorizza deploy o sviluppo.
 
+## Analisi di progetto approvate per la pubblicazione
+
+| Documento | Perimetro |
+|---|---|
+| [Lingua spagnola — STEP 00](active/spanish-language-assessment.md) | Censimento su snapshot locale, fattibilità, strategie e raccomandazione. Non sostituisce il blueprint documentale e non autorizza sviluppi, attivazioni o rilasci. |
+
 ## Metodo del censimento
 
 Inventariati **125 elementi preesistenti**: 120 sotto `docs/`, i README/guida della root e dei layout, due note in `_archive/`. Inclusi file ignorati, esportazioni e screenshot; non lette o pubblicate credenziali e righe di dump. Sei elementi erano già tracciati da Git. La regola ignore precedente copriva anche documenti tracciati: ignore e tracciamento non sono equivalenti.
@@ -83,7 +89,7 @@ XAMPP è un **fallback conservato**, non una configurazione da cancellare o da t
 
 ## Politica Git adottata e limiti
 
-- Default deny su `docs/`, con eccezioni **per nome esatto** solo per questo indice e i cinque file canonici in `docs/active/`.
+- Default deny su `docs/`, con eccezioni **per nome esatto** solo per questo indice, i cinque file canonici in `docs/active/` e il report STEP 00 sulla lingua spagnola approvato per la pubblicazione.
 - Nessuna apertura generica di `docs/active/*.md`, `references/`, `_temp/`, `_legacy/` o `done/`.
 - Configurazioni locali, segreti, dump, archivi, log e fogli dati nuovi restano ignorati; nessun `git add -f` per aggirare la selezione.
 - Root README/AGENTS sono punti d'ingresso pubblicabili dopo review. Tutti i documenti nuovi richiedono comunque controllo del contenuto: `.gitignore` non è un secret scanner.

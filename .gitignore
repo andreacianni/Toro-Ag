@@ -5,7 +5,7 @@ appo-form/
 # Escludi file di log
 debug-log/
 *.log
-# Documentazione: deny-by-default; eccezioni normative solo per nome esatto.
+# Documentazione: deny-by-default; eccezioni approvate solo per nome esatto.
 # I file gia tracciati non diventano privati per effetto di queste regole.
 /docs/*
 !/docs/README.md
@@ -16,6 +16,7 @@ debug-log/
 !/docs/active/docker-operations.md
 !/docs/active/backup-restore-isolation.md
 !/docs/active/github-workflow.md
+!/docs/active/spanish-language-assessment.md
 # Escludi helper tools locali
 toro-wpml-helper.php
 wp-cli.phar
