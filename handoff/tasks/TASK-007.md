@@ -1,7 +1,7 @@
 ---
 id: TASK-007
 titolo: "Preventivo ES — incrociare esportazioni Divi e traduzioni WPML"
-stato: bozza
+stato: approvato
 creato: 2026-12-21
 ---
 
@@ -11,7 +11,7 @@ Stima quante strutture Divi e quante etichette tecniche richiedono lavoro per lo
 
 ## Autorizzazione
 
-In attesa di Andrea. Profilo ANDREA, ramo feature/spanish-language. Dopo approvazione, sola lettura del DB Docker Toro-Ag già attivo e dei due file privati indicati da Andrea. Dalla radice del repository del tema usa i percorsi relativi:
+Approvato da Andrea il 21/12/2026. Profilo ANDREA, ramo feature/spanish-language. Sola lettura del DB Docker Toro-Ag già attivo e dei due file privati indicati da Andrea. Dalla radice del repository del tema usa i percorsi relativi:
 
 - `../Analisi ES/Divi-Library/Layout vari di Divi Builder.json`
 - `../Analisi ES/Divi-Theme-Builder/Divi-Theme-Builder-Templates.json`
