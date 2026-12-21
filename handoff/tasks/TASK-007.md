@@ -1,7 +1,7 @@
 ---
 id: TASK-007
 titolo: "Preventivo ES — incrociare esportazioni Divi e traduzioni WPML"
-stato: in corso
+stato: bloccato
 creato: 2026-12-21
 ---
 
