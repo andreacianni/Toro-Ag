@@ -1,7 +1,7 @@
 ---
 id: TASK-004
 titolo: "Spagnolo — ricognizione DB locale e prova di ricostruzione su campione"
-stato: bloccato
+stato: approvato
 creato: 2026-12-21
 ---
 
@@ -12,6 +12,8 @@ Sul ramo feature/spanish-language, profilo ANDREA, analizza in sola lettura il D
 ## Autorizzazione
 
 Approvato da Andrea il 21/12/2026. Solo letture locali e prove in memoria o in file temporanei privati fuori Git e webroot. Se lo stack è fermo segnalalo senza avviarlo. Nessuna produzione, servizio esterno, modifica al sito, creazione di job, attivazione ES, traduzione automatica, import o export massivo. Nessuna modifica al tema. Solo report tecnico sanificato in Git oltre allo stato gestito dal dispatcher.
+
+Andrea ha avviato Docker Desktop e autorizzato il rilancio il 21/12/2026. Verifica prima la disponibilità dello stack locale Toro-Ag. Mantieni i limiti iniziali e aggiorna il report conservando traccia del primo tentativo.
 
 ## Criteri e prove
 
