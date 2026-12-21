@@ -1,7 +1,7 @@
 ---
 id: TASK-005
 titolo: "Preventivo ES — stimare gli interventi sul tema figlio, filtri e shortcode"
-stato: in corso
+stato: completato
 creato: 2026-12-21
 ---
 
