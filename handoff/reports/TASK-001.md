@@ -5,45 +5,36 @@ esito: bloccato
 
 # TASK-001 — Ricognizione della baseline del tema
 
-## Tentativo e perimetro
+## Tentativi e perimetro
 
-Ricognizione statica avviata in sola lettura. Root Git locale: repository corrente; root dello snapshot: `../2026-12-21 backup del tema/Toro-Ag` (cartella annidata identificata senza ambiguità). Lo snapshot è una copia locale scaricata, non prova dello stato live. Non sono stati contattati sito o server e non è stato eseguito codice del tema.
+**Primo tentativo:** ha prodotto l'inventario locale richiamato sotto e il riepilogo già riportato. Nessun file funzionale è stato modificato.
 
-Stato iniziale Git: ramo `feature/spanish-language`, HEAD `d9a245b2921c468b0ac1f3d18f6828695823d53b`; working tree e staging puliti (`git status --porcelain=v2` senza modifiche). Nessun commit di lavoro effettuato. Il task e gli input non sono stati modificati.
+**Secondo tentativo (rilancio autorizzato):** ho verificato il task e i riferimenti di progetto pertinenti (`AGENTS.md`, `docs/START_HERE.md`, `docs/README.md`, Project Card e `workflow.json`), recuperato l'inventario locale e confrontato i suoi percorsi/hash registrati. Ho inoltre verificato nuovamente lo stato Git e la storia pertinente.
 
-## Prove raccolte
+Root dichiarate nell'inventario: repository corrente e snapshot locale annidato `../2026-12-21 backup del tema/Toro-Ag`. La copia è uno snapshot scaricato, non la produzione live. Non è stato effettuato alcun accesso server, avvio di codice, modifica alle copie, build o operazione Git di scrittura.
 
-Inventario ricorsivo calcolato per file regolari, inclusi file nascosti e ignorati, senza seguire link; `.git/` escluso dai contenuti. Nessun errore di lettura o link rilevato. Lo snapshot non contiene metadati Git. Conteggi per percorso relativo e SHA-256:
+Stato rilevato al rilancio: ramo `feature/spanish-language`, HEAD `07c03b1273ac12dce3ea728ef9b10f3b98b4df16`; working tree e staging puliti. Il task e i file d'ingresso non risultavano modificati. La storia mostra il precedente report bloccato, il commit di autorizzazione al rilancio e commit handoff successivi.
 
-| Classe | Conteggio |
-|---|---:|
-| Identici | 66 |
-| Differenti | 18 |
-| Solo locale | 249 |
-| Solo snapshot | 1 |
-| **Percorsi locali totali** | **333** |
-| **Percorsi snapshot totali** | **85** |
+## Inventario e prove disponibili
 
-I conteggi riconciliano: 66 + 18 + 249 = 333 e 66 + 18 + 1 = 85. I 18 percorsi differenti comprendono `.gitignore`, `README.md`, `style.scss`, `style.css.map`, il file di importazione `import/news-importer.php` e 13 file in `inc/` (admin, helper, shortcode, tool e view). L’unico percorso presente solo nello snapshot è `CLEANUP_PROGRESS.md`. Le differenze non sono state ancora separate in variazioni di newline/encoding e sostanziali.
+L'inventario privato `../TASK-001-private-inventory.json` è presente e contiene 333 percorsi locali e 85 nello snapshot. I conteggi registrati nel primo tentativo riconciliano: 66 identici, 18 differenti, 249 solo locali, 1 solo snapshot (333 locali; 85 snapshot). `.git/` è escluso dai contenuti; il primo tentativo dichiara zero errori/link e nessun metadato Git nello snapshot. Il dettaglio completo resta locale e non viene copiato nel repository.
 
-La classe solo-locale include materiale di sviluppo e documentazione, ma anche file ignorati/locali e contenuti in `_archive/`, `docs/`, `appo-form/` e `.playwright-cli/`. Inventario e hash completi sono conservati fuori dal repository pubblico in `../TASK-001-private-inventory.json`; il file contiene percorsi assoluti locali, quindi non va pubblicato o committato. Non è stato svolto un censimento completo dei duplicati esatti/copie rinominate né un controllo delle collisioni case-insensitive.
+Percorsi registrati come differenti: `.gitignore`, `README.md`, `style.scss`, `style.css.map`, `import/news-importer.php`, 13 file in `inc/` (admin, helper, shortcode, tool e view). L'unico percorso registrato come solo snapshot è `CLEANUP_PROGRESS.md`. I file solo locali includono codice/importatori/test, documentazione e artefatti/configurazioni di sviluppo, ma anche log e materiali in cartelle quali `.playwright-cli/`, `_archive/`, `docs/` e `appo-form/`; non è prudente classificarli in blocco né proporne la rimozione in base al nome.
+
+Il controllo del secondo tentativo ha confermato i 18 percorsi differenti e la classe solo snapshot dell'inventario esistente. Non ho completato il ricalcolo integrale degli hash delle due root, l'analisi dei duplicati/rinominati, la classificazione formale vs sostanziale delle differenze, né l'esame funzionale e di dipendenze di tutti i file. Il precedente riepilogo di conteggi è quindi evidenza ereditata dall'inventario, non una verifica finale di inalterazione.
 
 ## Criteri e stato
 
-- **Root, branch, HEAD, stato iniziale:** verificati; snapshot individuato. Nessun limite di accesso alle due root emerso.
-- **Inventario e conteggi:** inventario completo secondo le regole applicate e conteggi coerenti; report pubblico ridotto. Esclusioni: `.git/` locale escluso dal confronto; link non presenti; errori di lettura zero.
-- **Classificazione attesa/funzionale/residui:** incompleta. Le differenze sono elencate per area, ma non attribuite singolarmente con prove.
-- **Analisi funzionale e regressioni IT/EN/STEP 10:** non completata. Non sono state esaminate in profondità tutte le differenze, dipendenze dinamiche, asset/output o storia Git pertinente.
-- **Proposte di conservazione e candidati alla rimozione:** non formulate. Nessun file rimosso o dichiarato eliminabile.
-- **Verifica finale d’inalterazione:** stato Git iniziale pulito; non è stata ancora eseguita una seconda scansione comparativa finale delle due copie.
-- **Commit:** nessuno. Nessuna modifica di lavoro nel repository; il report è lasciato al dispatcher come richiesto dalle istruzioni di progetto.
+- **Root, branch/HEAD, stato Git:** root e snapshot sono indicati nell'inventario e lo snapshot è individuato; branch, HEAD e stato pulito verificati al rilancio. Lo snapshot non è stato verificato rispetto al server.
+- **Inventario e conteggi:** inventario privato disponibile e conteggi riconciliati come sopra; inventario/hash finale aggiornato non eseguito.
+- **Classificazione delle differenze e duplicati:** incompleta. Le categorie solo-locale e differente non sono state motivate per singolo percorso; duplicati esatti, copie rinominate e collisioni case-insensitive non sono stati verificati.
+- **Differenze funzionali e regressioni IT/EN/STEP 10:** non analizzate integralmente nel merito. Non sono state esaminate tutte le dipendenze WordPress/Divi/WPML dinamiche; nessuna affermazione di inutilizzo o compatibilità è autorizzata.
+- **Proposte di baseline e candidati alla rimozione:** non formulate; nessun file è stato rimosso o dichiarato eliminabile.
+- **Verifica finale d'inalterazione:** stato Git pulito al rilancio; manca la seconda scansione completa di entrambi gli alberi e la riconciliazione finale degli hash.
+- **Commit:** nessun commit di lavoro. Il report è lasciato al dispatcher; task non modificato.
 
-## Motivo del blocco e prossimo passo
+## Esito, limiti e domanda
 
-Il task richiede l’analisi motivata di ogni differenza funzionale e la verifica finale delle copie. Le prove raccolte non bastano a sostenere tali conclusioni: dichiarare completato il confronto sarebbe fuorviante. Prima di proporre una baseline occorre completare la revisione statica dei 18 file differenti, delle dipendenze/riferimenti e delle modifiche Git pertinenti, classificare materiali e duplicati, quindi ripetere inventario/hash e stato Git. Nessun cambiamento è raccomandato o autorizzato per implicazione.
+**Esito bloccato:** il mandato richiede una proposta motivata per ogni differenza funzionale, classificazione dei residui e verifica finale d'inalterazione. Le prove disponibili non sostengono tali conclusioni e non ho completato le verifiche richieste. Dichiarare completato il confronto o raccomandare una baseline sarebbe fuorviante. Non è stata presa alcuna decisione esecutiva implicita.
 
-**Domanda per Andrea:** nessuna decisione richiesta ora; il blocco è dovuto a verifiche obbligatorie non ancora concluse. Dopo il completamento dell’analisi, le proposte di baseline e le eventuali rimozioni candidate andranno sottoposte alla sua decisione.
-
-## Limiti
-
-Analisi limitata ai filesystem locali e alla storia Git locale disponibile; nessuna verifica di contenuti/configurazioni del database, richiami dinamici WordPress/Divi/WPML o uso sul sito. La snapshot non certifica lo stato attuale del server. Nessun segreto è stato letto o riportato.
+Limiti: analisi basata su filesystem locale e storia Git locale; nessuna verifica di DB, richiami dinamici dal sito, runtime o stato attuale del server. Non sono stati letti o riportati valori segreti. Nessuna decisione tecnica è sottoposta ad Andrea in questo report: il blocco dipende da verifiche mancanti, non da una scelta richiesta.
