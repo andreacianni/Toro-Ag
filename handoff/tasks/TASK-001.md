@@ -1,7 +1,7 @@
 ---
 id: TASK-001
 titolo: "Ricognizione e confronto della baseline del tema locale con lo snapshot di produzione"
-stato: bozza
+stato: approvato
 creato: 2026-12-21
 ---
 
@@ -9,7 +9,7 @@ creato: 2026-12-21
 
 Prima dello sviluppo ES (pubblicazione entro il 30/04/2027), verificare l'allineamento effettivo delle due copie del child theme Toro.AG e proporre una baseline da consolidare in un incarico successivo. Non assumere che Git o la versione locale siano più corretti della copia di produzione.
 
-Ambiente autorizzabile: macchina locale Windows, profilo Pi ANDREA, ramo `feature/spanish-language`. Riferimenti: `workflow.json`, `AGENTS.md`, `docs/START_HERE.md`, Project Card e indice documentale; blueprint documenti multilingua STEP 10 per le eventuali differenze nelle funzionalità già validate; metodo al tag dichiarato.
+Ambiente autorizzato: macchina locale Windows, profilo Pi ANDREA, ramo `feature/spanish-language`. Riferimenti: `workflow.json`, `AGENTS.md`, `docs/START_HERE.md`, Project Card e indice documentale; blueprint documenti multilingua STEP 10 per le eventuali differenze nelle funzionalità già validate; metodo al tag dichiarato.
 
 Input (entrambi da preservare):
 - Tema locale: working tree reale del repository Toro-Ag, root ottenuta con `git rev-parse --show-toplevel` (non solo i file tracciati); commit di adozione `6ca32d4`, fatti salvi i commit documentali successivi.
@@ -34,7 +34,7 @@ Input (entrambi da preservare):
 
 ## Autorizzazione
 
-Incarico predisposto il 21/12/2026 su richiesta di Andrea. In attesa di approvazione esplicita: non eseguire, non avviare Pi e non attivare il dispatcher per questo incarico prima del passaggio ad approvato.
+Andrea ha approvato esplicitamente TASK-001 il 21/12/2026. Autorizzata esclusivamente l'analisi locale in lettura descritta nel mandato e la consegna del report tramite dispatcher, nel rispetto di tutti i limiti indicati. Nessun intervento di consolidamento o accesso alla produzione autorizzato.
 
 ## Criteri e prove
 
