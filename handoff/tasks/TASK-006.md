@@ -1,7 +1,7 @@
 ---
 id: TASK-006
 titolo: "Preventivo ES — stimare il lavoro sui template Divi e sulla configurazione WPML"
-stato: bozza
+stato: approvato
 creato: 2026-12-21
 ---
 
@@ -11,7 +11,7 @@ Ricostruisci come funziona oggi la versione inglese e stima il lavoro tecnico pe
 
 ## Autorizzazione
 
-In attesa di Andrea. Dopo approvazione, profilo ANDREA, ramo feature/spanish-language. Solo lettura del DB Docker locale Toro-Ag già in esecuzione. Segui AGENTS.md, Project Card e guida Docker. Se il DB è fermo, segnalalo senza avviare servizi. Nessuna modifica a sito, DB, tema o configurazione, nessuna attivazione ES, nessun accesso alla produzione. TASK-004 resta fermo. Escludi contenuti editoriali, formati di esportazione e interventi sul codice già stimati nel TASK-005.
+Approvato da Andrea il 21/12/2026. Profilo ANDREA, ramo feature/spanish-language. Solo lettura del DB Docker locale Toro-Ag già in esecuzione. Segui AGENTS.md, Project Card e guida Docker. Se il DB è fermo, segnalalo senza avviare servizi. Nessuna modifica a sito, DB, tema o configurazione, nessuna attivazione ES, nessun accesso alla produzione. TASK-004 resta fermo. Escludi contenuti editoriali, formati di esportazione e interventi sul codice già stimati nel TASK-005.
 
 ## Criteri e prove
 
