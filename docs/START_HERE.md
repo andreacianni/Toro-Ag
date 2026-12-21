@@ -23,4 +23,4 @@
 
 - [Fattibilità ES, STEP 00](active/spanish-language-assessment.md): analisi precedente su snapshot, non misura aggiornata; strategia raccomandata da validare, formato export non vincolante, news storiche escluse dal perimetro iniziale.
 - [Project Card](active/project-card.md#ambiente-primario-validato) · [Workflow GitHub](active/github-workflow.md) · [Indice delle fonti](README.md).
-- [Metodo comune](https://github.com/andreacianni/ai-project-workflow/blob/v2.0.0-rc.1/METODO.md).
+- [Metodo comune](https://github.com/andreacianni/ai-project-workflow/blob/d753d83e3518542ab24232c4fe4f2d0047b9f385/METODO.md).

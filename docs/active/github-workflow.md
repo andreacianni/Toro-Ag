@@ -1,6 +1,6 @@
 # Toro.AG — integrazione AI Project Workflow 2.0
 
-Adozione: 21/12/2026. Sostituisce il flusso di relay e consegna precedente su questo ramo. Il metodo comune, i modelli di task/report e il dispatcher rimangono nel repository [AI Project Workflow](https://github.com/andreacianni/ai-project-workflow/tree/v2.0.0-rc.1). Riferimenti specifici in [workflow.json](../../workflow.json), [AGENTS.md](../../AGENTS.md) e [punto di ripresa](../START_HERE.md).
+Adozione: 21/12/2026. Sostituisce il flusso di relay e consegna precedente su questo ramo. Il metodo comune, i modelli di task/report e il dispatcher rimangono nel repository [AI Project Workflow](https://github.com/andreacianni/ai-project-workflow/tree/d753d83e3518542ab24232c4fe4f2d0047b9f385). Riferimenti specifici in [workflow.json](../../workflow.json), [AGENTS.md](../../AGENTS.md) e [punto di ripresa](../START_HERE.md).
 
 ## Operatività
 
@@ -19,7 +19,7 @@ Adozione: 21/12/2026. Sostituisce il flusso di relay e consegna precedente su qu
 - Non usare staging globale o forzare l'aggiunta di file ignorati. L'eventuale staging deve nominare esplicitamente solo i documenti approvati e le modifiche alla policy Git.
 - Non includere file funzionali o altri WIP in un commit documentale; verificare i file protetti del blueprint quando pertinenti all'incarico.
 - Controllare nomi e contenuto del diff staged; non limitarsi al numero dei file. Se staging non vuoto prima del task, non alterarlo automaticamente.
-- Un task approvato autorizza commit e push ordinari sul ramo configurato nei limiti del mandato. Merge e deploy restano separati. Nessun force push.
+- Un task approvato autorizza commit e push ordinari sul ramo configurato nei limiti del mandato. Il permesso di push non implica merge o deploy. Per i deploy autorizzati usa la stessa coda `handoff/tasks/` indicando la destinazione e le operazioni autorizzate esplicitamente da Andrea. Nessun force push.
 - Pubblicazione su GitHub e deploy WordPress sono distinti: documentazione, AGENTS/README/guide, configurazioni locali, dump, log e archivi non fanno parte del pacchetto di rilascio del tema. Trasferire solo la lista di file funzionali approvata, mai tutta la directory locale o tramite automatismi di sincronizzazione.
 - Per il deploy autorizzato usare soltanto `.env.ftp`, privato ed escluso da Git. FTPS esplicito con impronta SHA-256 verificata prima dell'autenticazione contro il certificato attendibile in FileZilla per l'endpoint esatto; canale dati cifrato. Nessun fallback in chiaro o modifica globale della fiducia TLS. Credenziali, indirizzi infrastrutturali e impronte non entrano in Git, documenti o log condivisi.
 
