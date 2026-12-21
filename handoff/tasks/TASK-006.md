@@ -1,7 +1,7 @@
 ---
 id: TASK-006
 titolo: "Preventivo ES — stimare il lavoro sui template Divi e sulla configurazione WPML"
-stato: in corso
+stato: bloccato
 creato: 2026-12-21
 ---
 

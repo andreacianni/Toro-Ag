@@ -7,48 +7,47 @@ esito: bloccato
 
 ## Tentativo e perimetro
 
-Ricognizione in sola lettura del DB Docker locale Toro-Ag, senza avviare servizi né modificare sito, DB, tema o configurazione. Il task autorizza solo tale DB e il report. Verificati stato container e metadati WordPress con WP-CLI; query aggregate sulle tabelle `foj_posts`, `foj_postmeta` e `foj_icl_translations`. Nessun titolo, contenuto, valore di configurazione o dato personale è riportato.
+Ripresa limitata ai prodotti, in sola lettura sul DB Docker locale già in esecuzione. Verificati contesto Docker `desktop-linux` e i soli servizi del progetto `toro-ag`: `web` e `db` running/healthy; nessun servizio avviato. Consultato il CPT indicato da `inc/shortcodes/grid.php`: `prodotto`. Query aggregate WP-CLI/MySQL su `foj_posts`, `foj_postmeta`, `foj_icl_translations`, `foj_icl_strings` e `foj_icl_string_translations`. Nessuna modifica a sito, DB, tema o configurazione; nessun accesso alla produzione. Dati di contenuto e titoli esclusi dal report.
 
-## Prove per criterio
+## Prove per i criteri della ripresa
 
-### 1. Theme Builder e assegnazioni
+### Conteggi CPT, lingue e associazioni
 
-- Stack `toro-ag-web-1` e `toro-ag-db-1`: entrambi già `Up` e `healthy`; non sono stati avviati.
-- Rilevati 95 record `et_template`: 85 con `_et_enabled=1`, 10 con `_et_enabled=0`. Tutti i 95 hanno meta-key header/body/footer enabled; 6 hanno `_et_default=1`. Rilevati 12 record `et_pb_layout`.
-- `_et_use_on` compare 140 volte e `_et_exclude_from` 12 volte nei record template. Sono regole memorizzate, non prova del rendering effettivo.
-- Il solo conteggio dei record non identifica template assegnati effettivi, esclusioni risolte, header/body/footer distinti o moduli globali/libreria realmente referenziati. Un conteggio diretto dei riferimenti da meta-key restituisce valori non sufficientemente interpretabili senza decodifica/normalizzazione della struttura Divi e verifica visuale. Quindi non è corretto presentare 95 come quantità di layout da tradurre, né dare conteggi certi per componenti condivisi.
-- Nessuna verifica del front-end è stata autorizzata/necessaria; assegnazione nel DB e resa effettiva restano distinte.
+- `prodotto`: 96 pubblicati e 2 privati nel DB locale. Nessun record prodotto senza riga WPML `post_prodotto`.
+- Righe WPML `post_prodotto`: IT 55 (48 pubblicati, 1 privato, gli altri stati non pubblicati); EN 50 (48 pubblicati, 1 privato, gli altri stati non pubblicati). Nessuna riga `post_product` rilevata.
+- 49 `trid` hanno esattamente una riga IT e una EN; 6 prodotti IT e 1 EN sono senza controparte nell’altra lingua. I conteggi per lingua comprendono record non pubblicati, quindi non vanno confusi con coppie pubblicate.
+- Il numero **96** coincide con i prodotti pubblicati osservati, non con “96 record preliminari del TASK-004” intesi come censimento dei template. Il confronto non è omogeneo: il precedente report TASK-006 riportava erroneamente assenza di `product` e non aveva verificato il CPT `prodotto`; la precedente evidenza è conservata qui sotto e corretta da questa ripresa.
 
-**Verifica minima residua:** inventario normalizzato delle assegnazioni `_et_use_on`/`_et_exclude_from` e dei layout abilitati, con risoluzione dei riferimenti a ID e deduplicazione di header/body/footer/moduli, poi controllo mirato di una pagina e di un prodotto nel front-end locale. La verifica del prodotto è impossibile sul dataset osservato: non risultano record `product`.
+Esempio anonimo di coppia: un `trid` IT/EN verificato contiene due prodotti pubblicati con due ID distinti; gli ID non vengono riportati. Questo prova una relazione WPML per quell’esempio, non la completezza o l’equivalenza dei contenuti.
 
-### 2. Catena pagina/prodotto e WPML
+### Assegnazioni Divi e traduzioni — osservato / inferito
 
-- Tabelle WPML presenti. Conteggi di relazione osservati: `post_page` IT 26 senza lingua sorgente; EN 18 con sorgente IT e altri 2 senza sorgente; `post_et_template` IT 12; `post_et_pb_layout` IT 18. Nessuna relazione EN per template/layout nel conteggio. Nessun `post_product` rilevato.
-- Per una pagina, gli indizi mostrano relazioni WPML IT/EN per una parte delle pagine, ma non una relazione dimostrabile tra una specifica assegnazione Divi e una coppia di template/layout tradotti. Non è stato attribuito un esempio nominativo: ciò evita esporre contenuti e non forzerebbe una conclusione non provata.
-- Per un prodotto non è possibile seguire la catena, perché il DB locale non contiene prodotti. L’assenza di `post_product` non prova che la produzione sia uguale.
-- In generale, con layout condiviso la struttura può restare unica mentre testi dinamici dipendono dal contenuto/lingua corrente; etichette statiche o stringhe hard-coded richiedono traduzione WPML o variante ES; contenuti Divi salvati come layout separato richiedono relazione/copia dedicata o gestione WPML equivalente. Per questo dataset il comportamento specifico non è verificato.
+- Nel Theme Builder è presente un template pubblicato con regola `_et_use_on` per `singular:post_type:prodotto:all`; i riferimenti registrati comprendono body, header e footer. I tre riferimenti sono condivisi nel record esaminato. La regola include tutti i prodotti, perciò è pertinente alla coppia anonima. È un’assegnazione memorizzata nel DB, non prova del rendering effettivo.
+- Nel DB le traduzioni WPML `post_et_template` conteggiate in precedenza erano IT 12 e nessuna EN. Questo **non** dimostra assenza di testi tradotti: i template/layout possono essere riusati e le stringhe possono essere trattate separatamente.
+- Indizio di contenuto prodotto strutturato/dinamico: per i due elementi campionati le meta-key comprendono campi Pods e impostazioni Divi; non sono stati letti né pubblicati i valori dei contenuti. Il template globale per tutti i prodotti è compatibile con riuso del layout e dati dinamici; senza render locale della coppia resta un’ipotesi sul risultato mostrato e su quale campo fornisca ciascun testo.
+- WPML String Translation contiene record in entrambe le lingue (conteggi aggregati: 889 righe IT e 367 EN); il conteggio non identifica quali stringhe appartengano alle etichette tecniche del template campionato. Non è stato possibile attribuire una specifica traduzione di etichetta a quel template dai soli aggregati. Non si conclude che le etichette siano assenti o già completamente tradotte.
+- Il riferimento al template/layout unico, la relazione WPML di una coppia di prodotti e la disponibilità generale di String Translation sono evidenze distinte. La lettura non prova comportamento frontend, fallback o corretto collegamento linguistico di ciascun testo.
 
-**Impatto:** cardinalità e modalità di traduzione dei layout sono la principale incertezza della stima. Verifica minima: campione anonimo di una pagina IT/EN con assegnazione risolta e confronto del front-end; per i prodotti serve dataset locale con almeno un prodotto, altrimenti il relativo pilota resta bloccato.
+**Limiti specifici / verifica minima utile:** per chiudere la catena del campione occorre una verifica locale mirata e non modificativa del prodotto IT/EN e del template assegnato, distinguendo dati dinamici da testo statico; per le etichette, verificare nel contesto String Translation le sole stringhe identificabili nel layout. Non eseguita in questa ripresa, che autorizza la ricognizione DB in sola lettura e non autorizza cambi o attivazioni. Nessun test in produzione.
 
-### 3. Stima indicativa
+### Conseguenze per la stima dei soli prodotti
 
-Stima tecnica in ore-persona, senza collaudo generale già previsto dal TASK-005. Include traduzione delle etichette tecniche a cura nostra; esclude traduzione editoriale, esportazioni, codice e attività in produzione. Dove la quantità non è misurabile, la voce è esplicitamente una riserva condizionata, non un conteggio dei 95 record.
+La base quantitativa non è “zero prodotti”: si osservano 96 pubblicati, di cui 48 IT e 48 EN; 49 coppie IT/EN complessive se si includono stati non pubblicati, più 6 IT e 1 EN senza controparte. Il template prodotto globale registrato indica riuso di una struttura comune: non è giustificato stimare un layout per ciascun prodotto né moltiplicare il lavoro per i 96 record. La traduzione dei testi editoriali resta esclusa dal mandato. La stima tecnica precedente (9,5–38 ore complessive su WPML/layout/navigazione/stringhe) non è una stima isolata dei prodotti e non è stata ricalcolata: il numero di testi statici e il loro trattamento restano non misurati. Quantità e stato non certificano la resa locale né la situazione di produzione.
 
-| Voce | Quantità × unità | Una tantum | Ripetuto | Ipotesi |
-|---|---:|---:|---:|---|
-| Configurazione lingua ES/WPML e relazione contenuti/layout | 1 × 3–6 h | 3–6 h | — | Configurazione locale, nessun plugin/update; senza import massivo |
-| Navigazione e selettore lingua | 1 set × 2–4 h | 2–4 h | — | Un set principale; menu distinti aggiuntivi fuori quantità |
-| Adattamento di layout unici/shared e risoluzione dei collegamenti | 1–8 layout × 0,5–1,5 h | 0,5–12 h | — | Intervallo provvisorio finché non deduplicati i riferimenti; non 95 template |
-| Traduzione/verifica etichette tecniche statiche | 10–40 stringhe × 0,1–0,25 h | — | 1–10 h | Quantità ipotetica; include verifica in contesto, esclusi testi editoriali |
-| Verifica specifica WPML/Divi e regressioni dei layout ES | 1 round × 3–6 h | 3–6 h | — | Solo comportamento layout/lingua, non collaudo generale TASK-005 |
-| Gestione ripetuta di nuovi layout/etichette | per aggiornamento × 0,25–1 h | — | 0,25–1 h | Solo quando contenuto/layout tecnico cambia |
+## Evidenze precedenti conservate — criteri originali sospesi
 
-**Totale una tantum stimato: 9,5–38 h** (somma delle voci con limiti riportati). **Ripetuto: 0,25–1 h per aggiornamento**, oltre alle traduzioni dei testi editoriali escluse. È un intervallo preliminare ampio: il limite superiore riflette la cardinalità ignota, non è un preventivo definitivo. Se il Theme Builder usa più di 8 layout tecnici unici o navigazioni aggiuntive, ogni layout oltre l’ipotesi aggiunge circa 0,5–1,5 h e ogni set menu circa 1–2 h. La condivisione si conta una volta, non per assegnazione.
+Questi rilievi provengono dal precedente ciclo del report e restano fuori dalla valutazione della ripresa limitata ai prodotti. Sono riportati per conservare le prove già raccolte, non come conclusione aggiornata sui prodotti.
+
+- Stato allora osservato: servizi `toro-ag-web-1` e `toro-ag-db-1` già healthy.
+- Censimento precedente: 95 record `et_template`, 85 con `_et_enabled=1`, 10 con `_et_enabled=0`, meta header/body/footer enabled presenti; 6 con `_et_default=1`; 12 record `et_pb_layout`. `_et_use_on` appariva 140 volte e `_et_exclude_from` 12 volte.
+- Rilevate relazioni WPML pagina IT 26 senza lingua sorgente; EN 18 con sorgente IT e 2 senza sorgente. Nessuna relazione EN nel conteggio allora usato per `post_et_template`/`post_et_pb_layout`; non prova assenza di traduzioni di stringhe.
+- Il precedente testo affermava che non risultassero prodotti e non fosse possibile seguirne una coppia. È **superato e corretto**: il controllo aveva cercato `product`, mentre il CPT effettivo è `prodotto` (`inc/shortcodes/grid.php`). Non usare quella conclusione.
+- Assegnazioni Divi risolte completamente, deduplicazione di tutti i componenti condivisi, resa effettiva, catena pagina e stima generale restano criteri originali sospesi in questa ripresa.
 
 ## Esito, commit e limiti
 
-**Esito bloccato:** la stima preliminare è fornita, ma non sono soddisfatti per intero i criteri di ricostruzione delle assegnazioni/layout condivisi e di tracciamento di un prodotto. Il dataset locale non contiene prodotti e l’analisi aggregate-only non permette di certificare la catena specifica né i conteggi dei componenti unici. Non è certificata la resa effettiva; nessuna verifica in produzione è stata fatta.
+**Esito bloccato per la ripresa prodotti:** i conteggi WPML/CPT e un’assegnazione Divi pertinente sono stati verificati, ma non è stata chiusa la verifica mirata del comportamento visibile del campione né attribuita una traduzione String Translation a una specifica etichetta statica. Non si può quindi attestare il risultato di tutti i criteri della ripresa. Nessuna operazione di scrittura o in produzione.
 
-**Domanda per Andrea:** autorizzi un seguito in sola lettura sul DB locale, con verifica normalizzata delle assegnazioni e del front-end di una pagina e, se possibile, un prodotto, oppure preferisci mantenere questa stima preliminare senza ulteriore ricognizione?
+Commit di lavoro: **nessuno**. Report e task restano al dispatcher; nessun commit/push eseguito. `handoff/tasks/TASK-006.md` non modificato.
 
-Commit di lavoro: **nessuno**. Il task richiede come unica consegna questo report, che resta al dispatcher; nessun commit/push eseguito. Task e report non sono stati modificati.
+**Domanda per Andrea:** autorizzi una verifica locale, solo lettura, del rendering del campione anonimo e delle stringhe tecniche associate al template, oppure preferisci mantenere il limite e lasciare questa parte della stima aperta?
