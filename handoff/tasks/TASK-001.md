@@ -1,7 +1,7 @@
 ---
 id: TASK-001
 titolo: "Ricognizione e confronto della baseline del tema locale con lo snapshot di produzione"
-stato: bloccato
+stato: approvato
 creato: 2026-12-21
 ---
 
@@ -35,6 +35,14 @@ Input (entrambi da preservare):
 ## Autorizzazione
 
 Andrea ha approvato esplicitamente TASK-001 il 21/12/2026. Autorizzata esclusivamente l'analisi locale in lettura descritta nel mandato e la consegna del report tramite dispatcher, nel rispetto di tutti i limiti indicati. Nessun intervento di consolidamento o accesso alla produzione autorizzato.
+
+### Rilancio autorizzato — 21/12/2026
+
+Andrea autorizza il secondo tentativo, limitato alle attività rimaste incomplete nel [report del primo tentativo](../reports/TASK-001.md).
+
+Riutilizzare l'inventario già salvato in `../TASK-001-private-inventory.json` e i risultati acquisiti (66 identici, 18 differenti, 249 solo locale, 1 solo snapshot); non ripetere inutilmente il censimento iniziale. Identificare e analizzare le differenze di contenuto (incluse quelle solo formali), classificare i file esclusivi e i duplicati, verificare riferimenti e dipendenze pertinenti, formulare le proposte motivate di conservazione/integrazione/rimozione candidata e completare la verifica finale di inalterazione. Considerare i nuovi commit e file di handoff generati dal workflow come differenze documentali attese, non come modifiche funzionali. Se l'inventario precedente non è utilizzabile o sono emerse variazioni negli input, dichiararlo e aggiornare soltanto le evidenze necessarie.
+
+Aggiornare il report esistente conservando l'esito e le evidenze del primo tentativo e documentando il secondo. Non interrompere il lavoro per la sola presenza di attività ancora da svolgere: completarle; in caso di impedimento concreto, indicare il motivo specifico e, se serve una decisione, una sola domanda per Andrea. Restano invariati tutti i limiti e criteri obbligatori originari.
 
 ## Criteri e prove
 
