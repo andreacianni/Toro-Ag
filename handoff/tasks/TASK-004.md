@@ -1,7 +1,7 @@
 ---
 id: TASK-004
 titolo: "Spagnolo — ricognizione DB locale e prova di ricostruzione su campione"
-stato: approvato
+stato: in corso
 creato: 2026-12-21
 ---
 
