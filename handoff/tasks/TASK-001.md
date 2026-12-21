@@ -44,6 +44,14 @@ Riutilizzare l'inventario già salvato in `../TASK-001-private-inventory.json` e
 
 Aggiornare il report esistente conservando l'esito e le evidenze del primo tentativo e documentando il secondo. Non interrompere il lavoro per la sola presenza di attività ancora da svolgere: completarle; in caso di impedimento concreto, indicare il motivo specifico e, se serve una decisione, una sola domanda per Andrea. Restano invariati tutti i limiti e criteri obbligatori originari.
 
+### Terzo tentativo — istruzioni integrative (in attesa di autorizzazione al rilancio)
+
+Il secondo report non identifica la causa concreta dell'arresto e il log mostra un comando fallito alle 08:09:16 seguito da altri comandi riusciti. Non ripetere una terza ricognizione iniziale: utilizzare l'inventario già presente, procedere direttamente all'analisi dei 18 file differenti (diff effettivi, una proposta per ciascuno), quindi classificare i file esclusivi e i duplicati e svolgere la verifica finale. Salvare progressivamente il dettaglio nell'area privata autorizzata; se necessario, lavorare per gruppi di file. Non dichiarare bloccato il task solo perché il lavoro non è ancora finito; continuare finché non è completato o si manifesta un impedimento concreto non risolvibile nello scope.
+
+Nel report del successivo tentativo indicare esplicitamente, se ricostruibile dal log locale del dispatcher, cosa ha causato l'arresto precedente (incluso l'esito del comando fallito, distinguendo errore recuperato da errore bloccante). Se si verifica un nuovo arresto, documentare obbligatoriamente: ultimo passo completato, azione/comando non riuscito ed errore sanificato, causa accertata o ipotesi dichiarata, tentativi di soluzione, motivo per cui non è possibile continuare e azione necessaria per sbloccare. Se la causa non è ricostruibile, dirlo esplicitamente; non inventarla. Non esporre log grezzi, segreti o percorsi personali. Conservare il lavoro già svolto.
+
+Il task resta bloccato fino a esplicita autorizzazione di Andrea. Nessuna estensione del mandato.
+
 ## Criteri e prove
 
 - [ ] Root effettive e snapshot identificati, branch/HEAD e stato iniziale documentati; eventuali limiti dichiarati.
