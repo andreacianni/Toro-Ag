@@ -2,9 +2,11 @@
 
 **Tema corrente:** predisposizione della terza lingua del sito (ES). Obiettivo tecnico: mantenere IT/EN e rendere disponibile ES entro il 30/04/2027. La precedente lavorazione dei documenti multilingua è conclusa allo STEP 10; non riaprirla salvo regressioni pertinenti.
 
-**Stato:** adozione del metodo 2.0.0-rc.1 sul ramo feature/spanish-language. Baseline Git locale dichiarata pulita e allineata a f5db8cd prima dell'adozione. Nessuna modifica applicativa, attivazione ES, esportazione o deploy autorizzati con il solo aggancio del metodo.
+**Stato:** metodo 2.0.0-rc.1 aggiornato al commit comune d753d83e3518542ab24232c4fe4f2d0047b9f385, ramo `feature/spanish-language`, dispatcher continuo con profilo ANDREA (anche produzione se esplicitamente autorizzata; nessun rilancio automatico dei task bloccati). Ricognizione del tema conclusa tramite confronto locale/snapshot e verifiche manuali di Andrea/Lead: dei 84 file comuni, 66 identici, 13 equivalenti dopo normalizzazione CRLF/LF, uno con sole differenze di spazi a fine riga, due documentali/configurazione, due SCSS/source map. Nessuna modifica funzionale da recuperare dallo snapshot. TASK-001/002 non completati da Pi; integrazione manuale documentata nel report TASK-002. TASK-003 completato: deploy esclusivo di SCSS e source map, FTPS verificato, SHA-256 dei tre file corrispondenti, CSS invariato (report fornito localmente da Andrea, pubblicazione GitHub ancora da verificare). Nessuna attivazione ES né modifica al DB.
 
-**Prossima azione:** definire e approvare il primo incarico di ricognizione/pilota locale, per verificare lo stato reale del DB, individuare i contenuti da esportare e collaudare un campione di conversione che preservi formattazione e riferimenti. Aggiornare le stime solo dopo il confronto con l'analisi precedente. Nessun task eseguibile ancora approvato.
+**Baseline:** tema locale adottato come punto di partenza funzionale; non equivalenza atomica di tutti i file o del database. Ricognizione locale/snapshot: 338/85 file, 254 solo locali e uno solo snapshot (documento storico già archiviato in locale), 23 gruppi di duplicati, zero errori di lettura. Le differenze locali sono materiali di sviluppo, documentazione, archivi, strumenti e configurazioni da non trasferire per implicazione. Nessun altro file locale da rilasciare ora. Andrea ha scelto di rimuovere personalmente via FileZilla solo i quattro residui documentali `.gitignore`, `README.md`, `CLEANUP_PROGRESS.md`, `inc/views/layouts/README-MODIFICHE-TEMPLATE.md` dalla produzione (esecuzione non verificata dal Lead). Conservare le copie locali; non cancellare altri file. Vecchie varianti shortcode, helper, tool WPML e foglio news da verificare separatamente: possibili richiami dinamici attraverso `[include_php]` dai contenuti; non bloccare lo sviluppo ES.
+
+**Prossima azione:** progettare un incarico di ricognizione/pilota sul DB locale Docker per scegliere il formato di esportazione e la modalità di acquisizione delle traduzioni, senza assumere Excel. Verificare freschezza e disponibilità del DB; individuare contenuti/layout/stringhe/tassonomie e relazioni pertinenti, separare testi da markup, shortcode e campi tecnici; confrontare alternative su un campione rappresentativo e preservare la formattazione e il round-trip. Durante la ricognizione del DB, verificare anche eventuali riferimenti ai vecchi shortcode candidati a rimozione. Nessuna esportazione massiva, attivazione ES, import, deploy o intervento in produzione senza mandato. Scadenza pubblicazione 30/04/2027.
 
 ## Ambiti tecnici
 
@@ -14,10 +16,10 @@
 
 ## Ambiente e scelte ancora da validare
 
-- Ambiente locale Docker già predisposto; aggiornamento del codice del tema dichiarato, freschezza e disponibilità del DB da verificare. Nessuno staging remoto o accesso SSH disponibile. Nessun accesso server implicito.
+- Ambiente locale Docker già predisposto; baseline del tema verificata, freschezza e disponibilità del DB da verificare. FTPS collaudato per il deploy mirato; nessuno staging remoto o accesso SSH disponibile. Nessun accesso server implicito.
 - Verificare in locale il comportamento WPML della lingua nascosta; prima di procedere online serve verifica dell'accesso anonimo (URL diretti, navigazione, ricerca, sitemap, hreflang, cache) e approvazione distinta. I contenuti in produzione non vanno sovrascritti con il DB locale.
 - Verificare le traduzioni native WPML/Divi e riuso intenzionale di dati/media; niente traduzioni automatiche non concordate, import generici o aggiornamenti di plugin impliciti.
-- Confermare profilo Pi e primo piccolo task; il dispatcher non va avviato automaticamente in questa fase.
+- Profilo Pi ANDREA confermato; utilizzare la coda ordinaria per i task approvati. Nessun nuovo incarico di ricognizione DB è stato ancora approvato.
 
 ## Riferimenti
 

@@ -1,7 +1,7 @@
 ---
 id: TASK-003
 titolo: "Deploy mirato dei sorgenti SCSS e source map e verifica accesso FTPS"
-stato: approvato
+stato: completato
 creato: 2026-12-21
 ---
 
@@ -31,3 +31,9 @@ Andrea il 21/12/2026 ha richiesto espressamente il deploy di SCSS e CSS source m
 - [ ] Consegnare un rapporto sanificato in `handoff/reports/TASK-003.md`: esito della verifica FTPS, nomi dei soli file trasferiti, equivalenza degli hash prima/dopo, CSS invariato o anomalie, eventuale impedimento concreto. Non dichiarare successo se le prove obbligatorie mancano. Non modificare altri file del repository. Lascia al dispatcher la pubblicazione del report e dello stato. Nessun commit applicativo.
 
 Nessun intervento di consolidamento ulteriore, nessun accesso al DB, nessuna cancellazione, nessun rilascio della versione ES.
+
+## Chiusura del Lead — 21/12/2026
+
+Andrea ha comunicato l'esecuzione conclusa e fornito il rapporto locale con esito completato. Verifiche dichiarate da Pi: certificato FTPS verificato prima dell'autenticazione, trasferimento dei soli `style.scss` e `style.css.map`, rilettura remota e SHA-256 corrispondenti ai tre file locali, `style.css` invariato. Nessun altro intervento. Il Lead ha revisionato il rapporto fornito in chat; le prove server sono state raccolte da Pi, non ripetute dal Lead.
+
+Il task è chiuso come completato su richiesta di Andrea e non deve essere rilanciato dal dispatcher. Il rapporto dettagliato `handoff/reports/TASK-003.md` è stato prodotto in locale; al momento della chiusura non risultava ancora pubblicato su GitHub. Pubblicarlo separatamente, senza ripetere il deploy.
