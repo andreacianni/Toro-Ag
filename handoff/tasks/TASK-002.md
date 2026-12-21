@@ -1,7 +1,7 @@
 ---
 id: TASK-002
 titolo: "Analisi delle 18 differenze tra tema locale e snapshot di produzione"
-stato: bozza
+stato: approvato
 creato: 2026-12-21
 ---
 
@@ -26,7 +26,7 @@ Non analizzare ora i 249 file esclusivamente locali, il file esclusivo dello sna
 
 ## Autorizzazione
 
-Predisposto il 21/12/2026 come continuazione a perimetro ridotto del TASK-001 non completato. In attesa dell'approvazione esplicita di Andrea.
+Predisposto il 21/12/2026 come continuazione a perimetro ridotto del TASK-001 non completato. Andrea ha approvato esplicitamente TASK-002 il 21/12/2026, nei limiti del mandato. Nessuna modifica alle copie o accesso al server autorizzati.
 
 ## Criteri e prove
 
