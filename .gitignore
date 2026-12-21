@@ -9,6 +9,7 @@ debug-log/
 # I file gia tracciati non diventano privati per effetto di queste regole.
 /docs/*
 !/docs/README.md
+!/docs/START_HERE.md
 !/docs/active/
 /docs/active/*
 !/docs/active/multilingual-documents-blueprint.md
@@ -46,3 +47,17 @@ backups/
 *.gz
 *.xlsx
 *.csv
+
+# Workflow condiviso: artefatti locali e dati di traduzione privati
+/handoff/logs/
+*.key
+*storage-state*.json
+*.auth.json
+*token*.json
+*.wpress
+originali/
+.DS_Store
+Thumbs.db
+node_modules/
+*.xliff
+*.xlf

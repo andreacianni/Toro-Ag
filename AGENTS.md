@@ -1,9 +1,12 @@
 # Toro.AG — istruzioni operative di progetto
 
-Questo file è un gateway alle fonti canoniche, non una copia del Core generale o delle politiche globali degli agenti.
+Scegli la soluzione più semplice ed efficace. Se un rischio concreto complica il lavoro, indica ad Andrea la via semplice, le conseguenze e chi ne risente, poi chiedigli di decidere. Rispetta la risposta senza riaprire la questione salvo nuovi elementi. Approfondisci su richiesta.
+
+Il metodo comune è [AI Project Workflow v2.0.0-rc.1](https://github.com/andreacianni/ai-project-workflow/blob/v2.0.0-rc.1/METODO.md); repository, ramo, versione e punto di ripresa sono in [workflow.json](workflow.json). Questo file integra i vincoli specifici, non duplica il metodo.
 
 ## Leggere solo quanto necessario all'incarico
 
+0. [Punto di ripresa](docs/START_HERE.md): tema attuale e prossima azione.
 1. [Indice normativo e classificazione](docs/README.md).
 2. [Project Card](docs/active/project-card.md): ambiente e regole.
 3. [Blueprint multilingua](docs/active/multilingual-documents-blueprint.md): scope, file protetti e stop, se il task riguarda questa lavorazione.
@@ -16,9 +19,11 @@ Le guide storiche, `GUIDA-ADMIN.md`, vecchie Project Card, `docs/_legacy/`, `_te
 - Docker è l'ambiente primario validato; XAMPP è fallback conservato. Non operare su produzione o altri progetti per implicazione.
 - Il tema nel container è una bind read-only dello stesso repository: modificare solo gli originali host quando autorizzato; niente cloni operativi o copie del tema nel volume.
 - Preservare WIP e staging; verificare gli SHA-256 dei funzionali protetti quando richiesto. Un consolidamento documentale non può inglobare WIP funzionale né autorizzare automaticamente commit/push.
-- Il PASS Docker non certifica l'importatore multilingua. Leggere dal blueprint il punto di ripresa e gli stop correnti; nessuna attivazione, simulazione o scrittura implicita.
+- La lavorazione documentale è chiusa (STEP 10); il blueprint resta il riferimento per le regressioni. Il PASS precedente non certifica il sito in spagnolo. Nessuna attivazione, simulazione o scrittura implicita.
 - Non confondere il MU-plugin d'importazione con la guardia MU di isolamento già installata.
 - Nessun update, import, compilazione, attivazione, riavvio, deploy o operazione Git ad alto impatto senza scope/autorizzazione pertinenti. Non usare configurazioni LiveSync/FTP/SFTP residue come procedura corrente.
 - Repository pubblico: mai segreti, dump, cookie, dati personali/commerciali, log grezzi o percorsi personali non necessari. Non forzare l'aggiunta di file ignorati.
 
-Restano applicabili il Core generale vigente e le istruzioni globali caricate dall'agente. In caso di conflitto o evidenze mancanti, fermarsi sul solo passaggio ambiguo e chiedere chiarimento, senza riscrivere il Core.
+## Consegna con dispatcher condiviso
+
+Esegui solo il task approvato assegnato, committa i soli file di lavoro e scrivi `handoff/reports/TASK-NNN.md`; lascia al dispatcher stato, commit del report e push. In caso di decisione necessaria scrivi una sola domanda nel report e indica bloccato. Il task approvato autorizza i normali commit e push sul ramo di lavoro; merge, deploy e attività in produzione restano separati. Task e report sono pubblici: solo contenuti tecnici sanificati. Le istruzioni globali dell'agente restano applicabili; nessun vecchio workflow concorrente.

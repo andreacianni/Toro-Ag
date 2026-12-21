@@ -5,7 +5,7 @@ Stato: scheda canonica di progetto.
 
 ## Autorità e perimetro
 
-Questa scheda definisce **dove e con quali regole** si lavora. Il Core generale vigente resta esterno e invariato; il [blueprint multilingua](multilingual-documents-blueprint.md) è l'unica fonte per requisiti, stato degli step e punto di ripresa. Le vecchie Project Card non descrivono più l'ambiente primario.
+Questa scheda definisce **dove e con quali regole** si lavora. Il metodo comune è AI Project Workflow, dichiarato in [workflow.json](../../workflow.json). Il [punto di ripresa](../START_HERE.md) identifica la lavorazione corrente; il [blueprint multilingua](multilingual-documents-blueprint.md) conserva requisiti e verifiche della precedente feature. Le vecchie Project Card non descrivono più l'ambiente primario.
 
 Il progetto è un tema child WordPress/Divi specifico, non una distribuzione generica. Le istruzioni editoriali e i documenti storici non autorizzano aggiornamenti, importazioni o deploy.
 
@@ -54,9 +54,10 @@ Procedure e verifiche: [backup, ripristino e isolamento](backup-restore-isolatio
 ## Git e autorizzazioni
 
 - Remote GitHub di riferimento: `origin`; non usare il vecchio remote `staging` come percorso operativo.
-- Branch della lavorazione multilingua: `feature/multilingual-documents`. Lo stato puntuale e le protezioni funzionali sono nel blueprint.
+- Branch di lavoro corrente: `feature/spanish-language`, dichiarato in workflow.json. La precedentemente conclusa lavorazione documentale era su `feature/multilingual-documents`; consultare il blueprint per le regressioni pertinenti.
 - Documentazione e funzionali vanno revisionati e pubblicati separatamente. Non includere WIP funzionale in un commit documentale.
-- Commit, push, merge e deploy richiedono l'autorizzazione prevista dall'incarico; non sono una chiusura automatica. La pubblicazione documentale non autorizza operazioni sui file funzionali.
+- Il task approvato secondo il nuovo metodo autorizza commit e push ordinari sul ramo di lavoro per lo scope assegnato; Pi committa i file di lavoro, il dispatcher pubblica stato e report. Merge e deploy richiedono autorizzazione distinta. L'adozione documentale non autorizza modifiche funzionali.
+- Per la lavorazione ES non è disponibile staging remoto né accesso SSH; l'ambiente locale ha il codice del tema aggiornato (da verificare per i dati). L'unico canale di distribuzione del tema previsto resta FTPS dopo autorizzazione; l'amministrazione WordPress è distinta dal trasferimento dei file.
 - Nessun reset, stash, clean, force push, cancellazione remota o deploy implicito. Rilascio produzione soltanto dopo collaudo e approvazione separata.
 - `.env.ftp` è l'unica configurazione di deploy autorizzata. Resta locale, privata ed esclusa da Git. Usare solo FTPS esplicito, con impronta SHA-256 del certificato confrontata prima dell'autenticazione con quella attendibile in FileZilla per lo stesso endpoint, e canale dati cifrato. Se il confronto non riesce, fermarsi: niente fallback in chiaro o modifica globale della fiducia TLS. Non usare profili FTP/SFTP/LiveSync obsoleti o upload automatici.
 
@@ -72,4 +73,5 @@ Non modificare WordPress, Divi, WPML, Pods o altri plugin, non importare catalog
 - [Operazioni Docker](docker-operations.md): comandi infrastrutturali e diagnosi.
 - [Backup, ripristino e isolamento](backup-restore-isolation.md): sicurezza e recupero.
 - [Workflow GitHub](github-workflow.md): relay ChatGPT → Pi/Codex e pubblicazione controllata.
-- [Blueprint](multilingual-documents-blueprint.md): cosa costruire e dove fermarsi.
+- [Blueprint documentale](multilingual-documents-blueprint.md): lavorazione conclusa, riferimento di regressione.
+- [Punto di ripresa](../START_HERE.md): lavorazione ES.

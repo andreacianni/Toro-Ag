@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0-rc.1",
+  "repository": "andreacianni/Toro-Ag",
+  "branch": "feature/spanish-language",
+  "entrypoint": "docs/START_HERE.md",
+  "modules": [
+    "wordpress"
+  ]
+}

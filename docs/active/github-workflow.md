@@ -1,57 +1,15 @@
-# Toro.AG — workflow ChatGPT → Pi/Codex tramite GitHub
+# Toro.AG — integrazione AI Project Workflow 2.0
 
-Versione: 1.0 — 06/12/2026\
-Regole specifiche del progetto; il Core generale e le istruzioni globali degli agenti non sono copiati, modificati o sostituiti.
+Adozione: 21/12/2026. Sostituisce il flusso di relay e consegna precedente su questo ramo. Il metodo comune, i modelli di task/report e il dispatcher rimangono nel repository [AI Project Workflow](https://github.com/andreacianni/ai-project-workflow/tree/v2.0.0-rc.1). Riferimenti specifici in [workflow.json](../../workflow.json), [AGENTS.md](../../AGENTS.md) e [punto di ripresa](../START_HERE.md).
 
-## Ruoli e fonti
+## Operatività
 
-- Product Owner: decide obiettivi, valida ambiente/esiti e autorizza i passaggi soggetti a gate.
-- ChatGPT: regia, decisioni di prodotto, scope, criteri di verifica e incarichi differenziali.
-- Pi: esecutore locale predefinito, verifica lo stato reale, applica solo lo scope autorizzato e produce evidenze sintetiche.
-- Work/Codex: supporto/esecutore alternativo quando utile e autorizzato; non una dipendenza obbligatoria. Restano applicabili i vincoli globali già configurati fuori dal repository.
-
-Il Core definisce il metodo; la [Project Card](project-card.md) definisce ambiente e regole; il [blueprint](multilingual-documents-blueprint.md) definisce la feature. Il repository reale prevale sulle ipotesi relative al codice. Gli storici e le vecchie Project Card non sono istruzioni attive.
-
-## GitHub è la fonte condivisa, non il filesystem locale
-
-GitHub rende consultabili soltanto commit già pubblicati sul branch/SHA indicato. Non rappresenta automaticamente modifiche locali, file ignorati o funzionali non tracciati. Un file caricato nel progetto ChatGPT è uno snapshot, non una sincronizzazione.
-
-Per ogni incarico indicare branch, SHA di riferimento e documento autorevole. Se ChatGPT non può leggere GitHub o il branch non contiene ancora gli aggiornamenti, dichiararlo e usare il relay minimo validato dal Product Owner: non fingere che la revisione locale sia pubblicata.
-
-Preparazione e pubblicazione documentale sono fasi separate. Verificare sempre lo SHA effettivamente pubblicato.
-
-## Ciclo operativo specifico
-
-1. **Regia:** ChatGPT consulta Project Card/blueprint nella revisione dichiarata e prepara un incarico con obiettivo, scope, file permessi/protetti, test, stop e output atteso.
-2. **Verifica locale:** Pi confronta incarico e stato reale; rileva branch/HEAD, working tree/staging e le sole evidenze necessarie. Se esiste WIP non pubblicato, lo dichiara e lo preserva.
-3. **Esecuzione:** operazioni locali limitate all'incarico. Nessuna espansione implicita a produzione, altri progetti, plugin o Core generale.
-4. **Verifica:** distinguere test nuovi da evidenze precedenti e PASS ambiente da PASS feature. Documentare limiti, eccezioni e NOT TESTED.
-5. **Relay:** Pi restituisce risultato breve; ChatGPT/PO valida e decide il prossimo incarico. Nessun next step automaticamente autorizzato.
-6. **Pubblicazione eventuale:** soltanto su approvazione separata; commit documentale mirato, poi push del branch se autorizzato. Dopo pubblicazione comunicare SHA e link dei documenti. Mai dichiarare pubblicate modifiche solo locali.
-
-Formato minimo incarico:
-
-```text
-Riferimento: branch + SHA + documento
-Obiettivo:
-File consentiti / protetti:
-Vincoli e autorizzazioni:
-Verifiche:
-STOP:
-Output:
-```
-
-Formato minimo ritorno:
-
-```text
-Branch / HEAD:
-File interessati:
-Test nuovi / fonti precedenti:
-PASS / FAIL / NOT TESTED:
-WIP preservato:
-Commit / push / deploy: eseguito oppure non autorizzato
-Punto di arresto:
-```
+- Andrea decide e accetta; ChatGPT è il Lead; Pi esegue in locale. GitHub è la fonte condivisa dei soli file pubblicati, non una copia del filesystem o del DB.
+- Usare il dispatcher Windows condiviso già installato, non duplicarlo nel progetto. Profilo da confermare con Andrea; usare un solo dispatcher per progetto.
+- Prima della prima esecuzione sincronizzare in fast-forward il ramo configurato, controllare la coda e usare AVVIA.cmd in modalità check. Nessun task approvato preesistente è presente sul ramo al momento dell'adozione. Non avviare Pi né la modalità watch per il solo controllo documentale.
+- Lead scrive task e Pi scrive report secondo i modelli comuni. Il task approvato autorizza commit e push ordinari nel suo scope; il dispatcher pubblica stato e report. Il Lead verifica e Andrea accetta. Nessun task può autorizzare implicitamente produzione.
+- Repository pubblico: incarichi, report e manifest solo con informazioni tecniche pubblicabili; corrispondenza, documenti commerciali, credenziali, inventari privati, file di traduzione ed evidenze grezze restano fuori Git. Utilizzare un riferimento generico a materiali locali quando necessario.
+- La guida precedente resta nella storia Git. Le specifiche tecniche e i runbook di progetto restano validi nei rispettivi perimetri.
 
 ## Preparazione di una pubblicazione documentale
 
@@ -59,21 +17,14 @@ Punto di arresto:
 - Revisionare contenuti nuovi e diff per credenziali, cookie, dump, dati personali/commerciali, percorsi personali e dettagli operativi non necessari.
 - Verificare anche i file già tracciati: `.gitignore` non li rende privati e non riscrive la cronologia.
 - Non usare staging globale o forzare l'aggiunta di file ignorati. L'eventuale staging deve nominare esplicitamente solo i documenti approvati e le modifiche alla policy Git.
-- Non includere i nove funzionali protetti o altri WIP in un commit documentale. Verificarne SHA-256 prima/dopo secondo il blueprint e il manifest privato.
+- Non includere file funzionali o altri WIP in un commit documentale; verificare i file protetti del blueprint quando pertinenti all'incarico.
 - Controllare nomi e contenuto del diff staged; non limitarsi al numero dei file. Se staging non vuoto prima del task, non alterarlo automaticamente.
-- Una review positiva dei documenti non autorizza commit, push, merge o deploy. Le impostazioni di protezione di `main` non sono presunte né verificate in questo incarico.
+- Un task approvato autorizza commit e push ordinari sul ramo configurato nei limiti del mandato. Merge e deploy restano separati. Nessun force push.
 - Pubblicazione su GitHub e deploy WordPress sono distinti: documentazione, AGENTS/README/guide, configurazioni locali, dump, log e archivi non fanno parte del pacchetto di rilascio del tema. Trasferire solo la lista di file funzionali approvata, mai tutta la directory locale o tramite automatismi di sincronizzazione.
 - Per il deploy autorizzato usare soltanto `.env.ftp`, privato ed escluso da Git. FTPS esplicito con impronta SHA-256 verificata prima dell'autenticazione contro il certificato attendibile in FileZilla per l'endpoint esatto; canale dati cifrato. Nessun fallback in chiaro o modifica globale della fiducia TLS. Credenziali, indirizzi infrastrutturali e impronte non entrano in Git, documenti o log condivisi.
 
 Gli storici già tracciati restano tali finché il Product Owner non autorizza una scelta separata. Non cancellarli, spostarli, rimuoverli dall'indice o riscrivere la storia per applicare la nuova allowlist in automatico. Se emergono segreti già pubblicati, fermarsi e avviare un incarico di sicurezza dedicato; aggiungere una regola ignore non è una bonifica.
 
-## Fonti per il progetto ChatGPT
+## Fonti per ChatGPT
 
-Caricare o collegare, nella revisione dichiarata:
-
-1. Core generale vigente già approvato, senza duplicarlo nel repository Toro.AG.
-2. [Project Card canonica](project-card.md).
-3. [Blueprint multilingua](multilingual-documents-blueprint.md).
-4. [Indice](../README.md) per selezionare le fonti; runbook Docker, backup/isolamento e questo workflow quando pertinenti.
-
-Non caricare le vecchie Project Card come fonti attive concorrenti. Non trasferire dump, esportazioni, credenziali, log grezzi, configurazioni locali MCP/FTP o l'intero `RESTORE-VALIDATION.md` privato. Se serve un dettaglio delle verifiche, Pi consulta il rapporto locale e restituisce un estratto sanificato con fonte e perimetro, non un nuovo rapporto duplicato.
+Configurazione workflow.json, metodo al tag indicato, AGENTS.md, punto di ripresa. Per le attività specifiche consultare Project Card e indice. Le revisioni locali non pubblicate vanno dichiarate come tali.

@@ -6,12 +6,13 @@ Consolidamento: 06/12/2026. Struttura approvata dal Product Owner; ambiente Dock
 
 | Fonte | Responsabilità |
 |---|---|
-| Core generale vigente, esterno al repository | Metodo generale; non copiato né modificato |
+| [AI Project Workflow](https://github.com/andreacianni/ai-project-workflow/tree/v2.0.0-rc.1), [workflow.json](../workflow.json) | Metodo comune esterno e versione/ramo adottati |
+| [Punto di ripresa](START_HERE.md) | Lavorazione corrente, decisioni tecniche e prossima azione |
 | [Project Card](active/project-card.md) | Ambiente, baseline e regole specifiche del progetto |
-| [Blueprint multilingua](active/multilingual-documents-blueprint.md) | Specifiche, stato degli step, nove funzionali protetti e punto di ripresa |
+| [Blueprint multilingua](active/multilingual-documents-blueprint.md) | Specifiche e prove della precedente feature documentale conclusa, riferimento di regressione |
 | [Operazioni Docker](active/docker-operations.md) | Uso e diagnosi dello stack dedicato, collegamento al repository |
 | [Backup, ripristino e isolamento](active/backup-restore-isolation.md) | Recupero sicuro e confini delle comunicazioni |
-| [Workflow GitHub](active/github-workflow.md) | Relay ChatGPT → Pi/Codex, review e pubblicazione controllata |
+| [Workflow GitHub](active/github-workflow.md) | Integrazione locale del dispatcher condiviso, review e pubblicazione controllata |
 | [AGENTS.md](../AGENTS.md) e [README del tema](../README.md) | Punti d'ingresso, non copie delle fonti sopra |
 
 `RESTORE-VALIDATION.md`, nella root dello stack Docker locale, resta la fonte delle verifiche. Non viene copiato nel repository pubblico: i documenti normativi riportano solo quanto serve, con rinvio alla fonte. Log, manifest completi, inventari e screenshot grezzi restano locali.
@@ -39,7 +40,7 @@ Verificati inoltre metadati delle configurazioni locali, istruzioni agenti/Core 
 | DUPLICATO | Copia eccedente identica byte per byte; non dedotta dal solo nome | 8 |
 | DA VERIFICARE | Approvazione, attualità, riservatezza o semantica da accertare | 8 |
 
-Il consolidamento aggiunge sei fonti/punti d'ingresso normativi (AGENTS, questo indice, Project Card e tre runbook). Il pacchetto normativo corrente contiene otto documenti, contando README e blueprint già presenti. Queste cifre non includono il Core o i documenti esterni.
+Il consolidamento aggiunge sei fonti/punti d'ingresso normativi (AGENTS, questo indice, Project Card e tre runbook). Il pacchetto normativo del consolidamento del 06/12 conteneva otto documenti, contando README e blueprint già presenti. Queste cifre non includono il Core o i documenti esterni.
 
 ## Registro dei materiali preesistenti
 
@@ -72,7 +73,7 @@ Le cinque istruzioni OBSOLETE sono `BRANCH-GUIDELINE-TORO-AG.md`, `CHATGPT-ISTRU
 
 | Elemento | Classe | Trattamento |
 |---|---|---|
-| Core generale vigente e istruzioni globali dell'agente | ATTIVO, esterno | Consultati dove pertinente; hash preservati, nessuna modifica o copia nel repository |
+| Metodo AI Project Workflow 2.0 e istruzioni globali dell'agente | ATTIVO, esterno | Versione dichiarata in workflow.json; nessuna copia del metodo. Core precedente non più fonte del flusso di progetto |
 | Nuovo `AGENTS.md` di progetto | ATTIVO | Gateway breve alle sole fonti canoniche; prima non esisteva una guida agente locale/antenata rilevata |
 | Vecchie Project Card Toro.AG esterne | LEGACY; sezioni ambiente OBSOLETE | Descrivono assenza di locale o XAMPP primario; non caricarle accanto alla nuova scheda come fonti concorrenti |
 | Core storici v6.3/v7.1 e template esterni | LEGACY / REFERENCE | Nessuna migrazione del Core; rilevate anche due copie identiche del Core v6.3 |
@@ -89,7 +90,7 @@ XAMPP è un **fallback conservato**, non una configurazione da cancellare o da t
 
 ## Politica Git adottata e limiti
 
-- Default deny su `docs/`, con eccezioni **per nome esatto** solo per questo indice, i cinque file canonici in `docs/active/` e il report STEP 00 sulla lingua spagnola approvato per la pubblicazione.
+- Default deny su `docs/`, con eccezioni **per nome esatto** solo per questo indice, il punto di ripresa `START_HERE.md`, i cinque file canonici in `docs/active/` e il report STEP 00 sulla lingua spagnola approvato per la pubblicazione.
 - Nessuna apertura generica di `docs/active/*.md`, `references/`, `_temp/`, `_legacy/` o `done/`.
 - Configurazioni locali, segreti, dump, archivi, log e fogli dati nuovi restano ignorati; nessun `git add -f` per aggirare la selezione.
 - Root README/AGENTS sono punti d'ingresso pubblicabili dopo review. Tutti i documenti nuovi richiedono comunque controllo del contenuto: `.gitignore` non è un secret scanner.
@@ -98,6 +99,6 @@ XAMPP è un **fallback conservato**, non una configurazione da cancellare o da t
 
 ## Fonti consigliate per ChatGPT
 
-Core generale vigente + Project Card canonica + blueprint, nella revisione dichiarata. Usare questo indice per aggiungere solo i runbook pertinenti. Non caricare vecchie schede concorrenti, dump, screenshot grezzi, esportazioni o il rapporto locale integrale.
+Workflow.json + metodo al tag dichiarato + AGENTS.md + punto di ripresa; aggiungere Project Card e blueprint solo quando pertinenti. Usare questo indice per aggiungere solo i runbook pertinenti. Non caricare vecchie schede concorrenti, dump, screenshot grezzi, esportazioni o il rapporto locale integrale.
 
 Collegare il branch/SHA pubblicato, senza assumere `main` o una sincronizzazione automatica. Per revisioni non pubblicate usare solo snapshot locali revisionati forniti dal Product Owner.

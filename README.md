@@ -16,7 +16,7 @@ Include funzionalità specifiche per:
 - Area riservata frontend con accesso controllato
 - Sistema di **download sicuro** per documenti PDF
 - Layout responsive con Bootstrap 5
-- Compatibilità con **WPML**; lo sviluppo integrato dei documenti multilingua segue il [blueprint](docs/active/multilingual-documents-blueprint.md), non è ancora completato
+- Compatibilità con **WPML**; lo sviluppo integrato dei documenti multilingua segue il [blueprint](docs/active/multilingual-documents-blueprint.md), è stato completato e validato allo STEP 10
 
 ---
 
@@ -59,5 +59,5 @@ Non è documentato né supportato al di fuori del contesto di sviluppo originale
 - [Blueprint multilingua](docs/active/multilingual-documents-blueprint.md)
 - [Istruzioni agenti di progetto](AGENTS.md)
 
-Il Core generale resta esterno e invariato. Le istruzioni in `docs/_legacy/` e le vecchie Project Card non descrivono il workflow corrente. GitHub e i file caricati in ChatGPT non si sincronizzano automaticamente.
+Metodo: [AI Project Workflow v2.0.0-rc.1](https://github.com/andreacianni/ai-project-workflow/tree/v2.0.0-rc.1), configurato in [workflow.json](workflow.json). Per riprendere il lavoro consultare [docs/START_HERE.md](docs/START_HERE.md). Le istruzioni in `docs/_legacy/` e le vecchie Project Card non descrivono il workflow corrente. GitHub e i file caricati in ChatGPT non si sincronizzano automaticamente.
 
