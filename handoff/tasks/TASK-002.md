@@ -1,7 +1,7 @@
 ---
 id: TASK-002
 titolo: "Analisi delle 18 differenze tra tema locale e snapshot di produzione"
-stato: in corso
+stato: bloccato
 creato: 2026-12-21
 ---
 
