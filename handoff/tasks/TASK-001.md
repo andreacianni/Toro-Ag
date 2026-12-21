@@ -1,7 +1,7 @@
 ---
 id: TASK-001
 titolo: "Ricognizione e confronto della baseline del tema locale con lo snapshot di produzione"
-stato: approvato
+stato: in corso
 creato: 2026-12-21
 ---
 
