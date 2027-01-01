@@ -1,7 +1,7 @@
 ---
 id: TASK-011
 titolo: "Preventivo ES — prova locale di esportazione e importazione WPML/XLIFF"
-stato: bozza
+stato: approvato
 creato: 2027-01-01
 ---
 
@@ -11,7 +11,7 @@ Verifica sui soli Sub-irrigazione (3466) e Tempus Air BW (2476) se WPML permette
 
 ## Autorizzazione
 
-In attesa di Andrea. Perimetro proposto per Pi, profilo ANDREA, ramo feature/spanish-language. Esclusivamente Docker locale Toro-Ag isolato, in una finestra senza altre modifiche locali. Prima delle scritture verifica il backup locale pertinente e crea un dump privato verificato del DB corrente. Solo per questa prova abilita ES nascosto in WPML locale, crea due job manuali IT→ES, esporta e reimporta gli XLIFF di prova tramite WPML locale. Al termine anche in caso di errore ripristina il solo DB locale dal dump appena creato se ci sono state scritture e non ci sono modifiche concorrenti. Se rilevi modifiche estranee non sovrascriverle, segnala ad Andrea. Nessun altro ripristino.
+Approvato da Andrea il 01/01/2027. Incarico per Pi, profilo ANDREA, ramo feature/spanish-language. Esclusivamente Docker locale Toro-Ag isolato, in una finestra senza altre modifiche locali. Prima delle scritture verifica il backup locale pertinente e crea un dump privato verificato del DB corrente. Solo per questa prova abilita ES nascosto in WPML locale, crea due job manuali IT→ES, esporta e reimporta gli XLIFF di prova tramite WPML locale. Al termine anche in caso di errore ripristina il solo DB locale dal dump appena creato se ci sono state scritture e non ci sono modifiche concorrenti. Se rilevi modifiche estranee non sovrascriverle, segnala ad Andrea. Nessun altro ripristino.
 
 Niente produzione, accessi esterni, invii, traduzione automatica, crediti, interventi su tema, plugin o protezioni. Non sovrascrivere traduzioni o job esistenti. Se serve un servizio esterno o un accesso mancante, indica il passaggio esatto. Mantieni script, XLIFF e dati fuori da repository e webroot. Solo report sanificato al dispatcher.
 
