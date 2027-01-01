@@ -1,7 +1,7 @@
 ---
 id: TASK-008
 titolo: "Preventivo ES — censimento dei contenuti editoriali italiani"
-stato: bozza
+stato: approvato
 creato: 2027-01-01
 ---
 
@@ -11,7 +11,7 @@ Quantifica i testi da affidare al cliente per lo spagnolo e il lavoro di prepara
 
 ## Autorizzazione
 
-In attesa di Andrea. Profilo ANDREA, ramo feature/spanish-language. Solo lettura del DB Docker locale Toro-Ag già attivo, secondo AGENTS.md e guida Docker. Nessun avvio o arresto, scrittura sul sito, accesso alla produzione, export, import o attivazione ES. Analisi in memoria. Lascia fermi i task bloccati.
+Approvato da Andrea il 01/01/2027. Profilo ANDREA, ramo feature/spanish-language. Solo lettura del DB Docker locale Toro-Ag già attivo, secondo AGENTS.md e guida Docker. Nessun avvio o arresto, scrittura sul sito, accesso alla produzione, export, import o attivazione ES. Analisi in memoria. Lascia fermi i task bloccati.
 
 ## Criteri e prove
 
