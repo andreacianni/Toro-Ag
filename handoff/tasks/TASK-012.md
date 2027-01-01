@@ -1,7 +1,7 @@
 ---
 id: TASK-012
 titolo: "Preventivo ES — quantificare le eccezioni nelle 48 schede prodotto"
-stato: bozza
+stato: approvato
 creato: 2027-01-01
 ---
 
@@ -11,7 +11,7 @@ Usa [TASK-011](../reports/TASK-011.md) e le 48 coppie IT/EN già pubblicate per 
 
 ## Autorizzazione
 
-In attesa di Andrea. Pi, profilo ANDREA, ramo feature/spanish-language. Solo codice e DB Docker Toro-Ag già attivo, transazioni in sola lettura, elaborazione in memoria. Niente scritture sul sito, attivazione ES, job, import, accessi esterni o produzione. Solo report aggregato sanificato al dispatcher.
+Approvato da Andrea il 01/01/2027. Pi, profilo ANDREA, ramo feature/spanish-language. Solo codice e DB Docker Toro-Ag già attivo, transazioni in sola lettura, elaborazione in memoria. Niente scritture sul sito, attivazione ES, job, import, accessi esterni o produzione. Solo report aggregato sanificato al dispatcher.
 
 ## Criteri e prove
 
