@@ -1,7 +1,7 @@
 ---
 id: TASK-012
 titolo: "Preventivo ES — quantificare le eccezioni nelle 48 schede prodotto"
-stato: approvato
+stato: in corso
 creato: 2027-01-01
 ---
 
