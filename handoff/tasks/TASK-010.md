@@ -1,7 +1,7 @@
 ---
 id: TASK-010
 titolo: "Preventivo ES — prova tecnica JSON e reinserimento in memoria"
-stato: in corso
+stato: completato
 creato: 2027-01-01
 ---
 
