@@ -1,7 +1,7 @@
 ---
 id: TASK-009
 titolo: "Preventivo ES — verifica dei testi editoriali sul frontend italiano"
-stato: bozza
+stato: approvato
 creato: 2027-01-01
 ---
 
@@ -11,7 +11,7 @@ Verifica quali testi del [TASK-008](../reports/TASK-008.md) arrivano davvero al 
 
 ## Autorizzazione
 
-In attesa di Andrea. Perimetro proposto per Pi, profilo ANDREA, ramo feature/spanish-language. Solo Docker Toro-Ag già attivo e isolato, DB in sola lettura, codice in lettura e navigazione anonima locale su localhost:8092. Mantieni le protezioni esistenti, evita richieste esterne e invii di moduli. Nessuna modifica applicativa, avvio di servizi, attivazione ES, export di testi, import o produzione. Lascia fermi i task bloccati. Solo report sanificato al dispatcher.
+Approvato da Andrea il 01/01/2027. Incarico per Pi, profilo ANDREA, ramo feature/spanish-language. Solo Docker Toro-Ag già attivo e isolato, DB in sola lettura, codice in lettura e navigazione anonima locale su localhost:8092. Mantieni le protezioni esistenti, evita richieste esterne e invii di moduli. Nessuna modifica applicativa, avvio di servizi, attivazione ES, export di testi, import o produzione. Lascia fermi i task bloccati. Solo report sanificato al dispatcher.
 
 ## Criteri e prove
 
