@@ -1,7 +1,7 @@
 ---
 id: TASK-009
 titolo: "Preventivo ES — verifica dei testi editoriali sul frontend italiano"
-stato: approvato
+stato: in corso
 creato: 2027-01-01
 ---
 
