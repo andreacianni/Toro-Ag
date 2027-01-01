@@ -1,5 +1,18 @@
 # Toro.AG — STEP 00 · Fattibilità della lingua spagnola
 
+## Preventivo aggiornato al 01/01/2027
+
+Le stime dello STEP 00 riportate sotto sono storiche. Il cliente traduce e revisiona i testi editoriali. Il team gestisce tema, template, interfaccia e inserimento delle traduzioni. Storico news escluso dal primo rilascio.
+
+Il [censimento locale TASK-008](../../handoff/reports/TASK-008.md) individua 118 elementi candidati, 680 blocchi e 14.582 parole lorde (circa 14.100 deduplicate). Le 59 h 35 min derivano da tempi unitari ipotizzati. Non usarle come misura del lavoro manuale di Andrea. Nessuna parità accertata con il sito online.
+
+1. **Verificare il frontend italiano.** Collegare ogni campo candidato a pagina, sezione e testo effettivamente reso. Seguire Divi, shortcode e Pods anche nelle varianti mobili e condizionali. Distinguere testi editoriali, etichette tecniche interne, dati invarianti, residui inutilizzati e casi dubbi. Escludere i residui dal conteggio senza cancellarli. Controllare in particolare i campi storici delle colture, i titoli documentali, i moduli e i blocchi Divi disattivati. Contare Aqua-Traxx una volta. Ricalcolare il volume.
+2. **Progettare il flusso per il cliente.** Mostrare l’originale nel contesto della pagina e consentire traduzione e revisione senza esporre codice. Collegare ogni segmento alla destinazione ES per reinserire in blocco i testi approvati conservando formattazione, link e relazioni. Individuare sorgenti cambiate ed eccezioni da rivedere. Nessun formato scelto.
+3. **Ricalibrare le ore.** Su una pagina Divi e un prodotto misurare separatamente preparazione iniziale dello strumento, elaborazione automatica, intervento manuale e verifica. Evitare sovrapposizioni con il collaudo tecnico.
+
+### Analisi originaria dello STEP 00
+
+
 **Esito: fattibile. Raccomandazione: sviluppo tecnico in locale e gestione delle traduzioni sul database corrente di produzione, con ES nascosto fino al rilascio (strategia D).** È la soluzione che protegge meglio le modifiche editoriali da gennaio ad aprile 2027: non sostituisce il database e non richiede di riallineare due copie del sito. La raccomandazione è subordinata a un pilota locale e alla verifica che lo spagnolo resti effettivamente non pubblico prima del lancio. **Scadenza di progetto: 30/04/2027.**
 
 **Base verificata:** tema su `main` a `7713201`; fonti canoniche selezionate in [`docs/README.md`](../README.md). Durante l'analisi Docker e l'endpoint locale non erano raggiungibili. Nessun servizio è stato avviato. I numeri provengono dallo **snapshot sorgente locale del 05/12/2026**, analizzato in sola lettura senza ripristino. Le **5.516 righe WordPress** coincidono con il totale documentato nel rapporto locale di ripristino. È un censimento dello snapshot, non del sito vivo né della produzione attuale.
