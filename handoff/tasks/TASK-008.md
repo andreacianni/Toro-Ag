@@ -1,7 +1,7 @@
 ---
 id: TASK-008
 titolo: "Preventivo ES — censimento dei contenuti editoriali italiani"
-stato: approvato
+stato: in corso
 creato: 2027-01-01
 ---
 
