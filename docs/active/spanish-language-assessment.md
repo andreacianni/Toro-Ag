@@ -6,9 +6,17 @@ Le stime dello STEP 00 riportate sotto sono storiche. Il cliente traduce e revis
 
 Il [censimento locale TASK-008](../../handoff/reports/TASK-008.md) individua 118 elementi candidati, 680 blocchi e 14.582 parole lorde (circa 14.100 deduplicate). Le 59 h 35 min derivano da tempi unitari ipotizzati. Non usarle come misura del lavoro manuale di Andrea. Nessuna parità accertata con il sito online.
 
-1. **Verificare il frontend italiano.** Collegare ogni campo candidato a pagina, sezione e testo effettivamente reso. Seguire Divi, shortcode e Pods anche nelle varianti mobili e condizionali. Distinguere testi editoriali, etichette tecniche interne, dati invarianti, residui inutilizzati e casi dubbi. Escludere i residui dal conteggio senza cancellarli. Controllare in particolare i campi storici delle colture, i titoli documentali, i moduli e i blocchi Divi disattivati. Contare Aqua-Traxx una volta. Ricalcolare il volume.
-2. **Progettare il flusso per il cliente.** Mostrare l’originale nel contesto della pagina e consentire traduzione e revisione senza esporre codice. Collegare ogni segmento alla destinazione ES per reinserire in blocco i testi approvati conservando formattazione, link e relazioni. Individuare sorgenti cambiate ed eccezioni da rivedere. Nessun formato scelto.
-3. **Ricalibrare le ore.** Su una pagina Divi e un prodotto misurare separatamente preparazione iniziale dello strumento, elaborazione automatica, intervento manuale e verifica. Evitare sovrapposizioni con il collaudo tecnico.
+### Decisione di Andrea del 01/01/2027
+
+Per i documenti nella versione spagnola mantenere la disponibilità internazionale. Preselezionare lo spagnolo se presente, altrimenti l’inglese se disponibile. Lasciare accessibili le altre lingue tramite i filtri. Se mancano entrambe, per la stima si assume il comportamento corrente senza preselezione. Per i video mantenere la disponibilità internazionale esistente. Decisione da implementare e collaudare, senza autorizzazione al deploy.
+
+### Riscontri per la prima stima economica
+
+- [TASK-009](../../handoff/reports/TASK-009.md) ha verificato il frontend IT locale. Circa 14.500 parole lorde come riferimento parziale, inclusi i consensi. Escluso il campo storico delle colture. Aqua-Traxx conta una volta nell’archivio. Restano da selezionare titoli documentali, varianti e attributi. La traduzione dei file PDF e video è fuori dalla base.
+- [TASK-010](../../handoff/reports/TASK-010.md) e [TASK-011](../../handoff/reports/TASK-011.md) hanno dimostrato estrazione JSON per posizione e import WPML/XLIFF di 104 testi simulati su Sub-irrigazione e Tempus Air BW. Il corpo XLIFF incorpora markup e shortcode. Preventivare estrazione e ricomposizione dei soli testi approvati, gestione delle sorgenti cambiate e validazione sulle altre tipologie. Gli script di prova sono stati rimossi. Ipotesi per il cliente da quotare separatamente: HTML offline con anteprima della sezione, originale, traduzione, revisione e salvataggio JSON, senza tabelle dedicate. Nessuna interfaccia sviluppata.
+- [TASK-012](../../handoff/reports/TASK-012.md) ha simulato le regole sulle 48 coppie IT/EN. Con slug da titolo, 44 conformi e 4 scostamenti, fino a 6 casi da esaminare includendo i riordini. Evitare di conteggiare 48 correzioni manuali. Copertura ES da verificare. Prevedere mappatura di termini, relazioni e risorse, controllo dei filtri e un form prodotto ES nel layout condiviso. Nel pilota ES mancavano categoria e form. L’assenza di righe Pods da sola non dimostra l’assenza di risorse visibili.
+
+Nella nuova chat formulare la prima stima in ore ed euro per tema, Divi/WPML, strumento cliente, automazione, eccezioni, collaudo e pubblicazione. Separare preparazione una tantum, lavoro effettivo di Andrea, attività delegabili a Pi e attese del cliente. Esplicitare ipotesi, tariffa e margine di incertezza. I tempi umani restano da misurare. Nessun ulteriore sviluppo preliminare richiesto.
 
 ### Analisi originaria dello STEP 00
 
