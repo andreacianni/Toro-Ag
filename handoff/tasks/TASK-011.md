@@ -1,7 +1,7 @@
 ---
 id: TASK-011
 titolo: "Preventivo ES — prova locale di esportazione e importazione WPML/XLIFF"
-stato: approvato
+stato: in corso
 creato: 2027-01-01
 ---
 
