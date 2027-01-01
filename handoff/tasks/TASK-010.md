@@ -1,7 +1,7 @@
 ---
 id: TASK-010
 titolo: "Preventivo ES — prova tecnica JSON e reinserimento in memoria"
-stato: bozza
+stato: approvato
 creato: 2027-01-01
 ---
 
@@ -11,7 +11,7 @@ Verifica su Sub-irrigazione (3466) e Tempus Air BW (2476) quanto si può automat
 
 ## Autorizzazione
 
-Andrea ha confermato la separazione delle prove. Esecuzione della bozza in attesa di approvazione. Pi, profilo ANDREA, ramo feature/spanish-language. Solo Docker locale Toro-Ag già attivo, DB in sola lettura. Script temporanei e JSON in memoria o in cartella privata locale fuori da repository e webroot. Solo report sanificato al dispatcher, senza testi o dati privati. Nessun accesso esterno, modifica del sito, attivazione ES, creazione di job, import reale o produzione.
+Esecuzione approvata da Andrea il 01/01/2027. Pi, profilo ANDREA, ramo feature/spanish-language. Solo Docker locale Toro-Ag già attivo, DB in sola lettura. Script temporanei e JSON in memoria o in cartella privata locale fuori da repository e webroot. Solo report sanificato al dispatcher, senza testi o dati privati. Nessun accesso esterno, modifica del sito, attivazione ES, creazione di job, import reale o produzione.
 
 ## Criteri e prove
 
